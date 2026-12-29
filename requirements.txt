@@ -1,0 +1,12 @@
+# Runtime dependencies (100% offline inference)
+cactus-compute>=4.4.2
+numpy>=2.0.0
+onnxruntime>=1.20.0
+sentencepiece>=0.2.0
+
+# Model download & INT4 quantization setup (`python setup_models.py`)
+huggingface-hub>=0.25.0
+onnx>=1.16.0
+
+# Testing & audio evaluation utilities
+soundfile>=0.12.0

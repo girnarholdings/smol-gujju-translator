@@ -1,0 +1,35 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Downloaded & quantized model weights (reproduced via `python setup_models.py`)
+models/
+*.cact
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.parquet
+*.arrow
+.cache/
+
+# Uncompressed scratch / demo WAV outputs
+demo_out/*.wav
+translated.wav
+/tmp_*
+
+# Native / Blood / Rust build caches & intermediates
+blood/target/
+**/target/debug/
+**/target/release/deps/
+**/target/release/build/
+**/target/release/.fingerprint/
+*.o
+*.a
+*.so

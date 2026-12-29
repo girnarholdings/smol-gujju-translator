@@ -1,0 +1,74 @@
+[
+  {
+    "input_wav": "/home/antigravity/smol-gujju-tts/build/orig_0.wav",
+    "src_lang": "gu",
+    "tgt_lang": "en",
+    "transcript": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછરી જશે",
+    "translation": "The monsoon will definitely come and one tree will grow.",
+    "output_wav": "/home/antigravity/smol-gujju-translator/demo_out/out_gu2en_monsoon.wav",
+    "audio_sec": 3.44,
+    "timing_ms": {
+      "stt": 221,
+      "mt": 251,
+      "tts": 835,
+      "total": 1307
+    },
+    "id": "gu2en_monsoon",
+    "label": "Real Gujarati studio female -> English",
+    "voice": "female"
+  },
+  {
+    "input_wav": "/home/antigravity/smol-gujju-tts/samples/male_mota.wav",
+    "src_lang": "gu",
+    "tgt_lang": "en",
+    "transcript": "કેમ છો મોટા ભાઈ",
+    "translation": "Why are you older brother?",
+    "output_wav": "/home/antigravity/smol-gujju-translator/demo_out/out_gu2en_mota.wav",
+    "audio_sec": 1.84,
+    "timing_ms": {
+      "stt": 45,
+      "mt": 123,
+      "tts": 397,
+      "total": 566
+    },
+    "id": "gu2en_mota",
+    "label": "Gujarati smol-tts male -> English",
+    "voice": "female"
+  },
+  {
+    "input_wav": "/home/antigravity/small-tts/sample.wav",
+    "src_lang": "en",
+    "tgt_lang": "gu",
+    "transcript": "the rain has stopped and the sun is coming up again",
+    "translation": "વરસાદ રોકાઈ ગયો છે અને સૂર્ય ફરી ઊઠે છે.",
+    "output_wav": "/home/antigravity/smol-gujju-translator/demo_out/out_en2gu_rain.wav",
+    "audio_sec": 4.13,
+    "timing_ms": {
+      "stt": 77,
+      "mt": 261,
+      "tts": 983,
+      "total": 1320
+    },
+    "id": "en2gu_rain",
+    "label": "English -> Gujarati (female voice)",
+    "voice": "female"
+  },
+  {
+    "input_wav": "/home/antigravity/smol-gujju-translator/demo_out/in_en_tea.wav",
+    "src_lang": "en",
+    "tgt_lang": "gu",
+    "transcript": "good morning how are you today let us go drink county",
+    "translation": "શુભ સવારે તમે આજે કેવી રીતે છીએ અમને કાઉન્ટી પીવા દો",
+    "output_wav": "/home/antigravity/smol-gujju-translator/demo_out/out_en2gu_tea.wav",
+    "audio_sec": 5.76,
+    "timing_ms": {
+      "stt": 93,
+      "mt": 310,
+      "tts": 1418,
+      "total": 1821
+    },
+    "id": "en2gu_tea",
+    "label": "English -> Gujarati (male voice)",
+    "voice": "male"
+  }
+]
