@@ -1,0 +1,6 @@
+Package {
+    name: "smol_gujju_tts"
+    version: "0.1.0"
+    entry: "smol_gujju_tts.main"
+    caps: [.Fs, .Env, .Stdio]
+}

@@ -1,0 +1,621 @@
+namespace smol_gujju_tts
+
+@derive(Copy)
+pub struct Cpx {
+    pub re: f64
+    pub im: f64
+}
+
+@derive(Copy)
+struct Span {
+    l: u64
+    c: u64
+    r: u64
+    b: f64
+    e: f64
+    s: f64
+    n: u64
+    weak: bool
+}
+
+@derive(Copy)
+struct Beat {
+    pos: f64
+    amp: f64
+}
+
+@derive(Copy)
+struct BinInfo {
+    idx: u64
+    lo: f64
+    hi: f64
+    voicing: f64
+}
+
+struct Frame {
+    f: f64
+    v: f64
+    has_x: bool
+    x: Vec<f64>
+    r: f64
+}
+
+struct VocoderScratch {
+    xpad: Vec<f64>
+    g: Vec<f64>
+    buf_a: Vec<Cpx>
+    buf_b: Vec<Cpx>
+    band: Vec<Cpx>
+}
+
+pub struct VocoderTables {
+    rev: Vec<u64>
+    roots: Vec<Cpx>
+    window: Vec<f64>
+    bins: Vec<BinInfo>
+}
+
+@derive(Copy, Show)
+pub enum TtsError {
+    EmptyInput
+}
+
+fn b01(flag: bool) -> f64 {
+    if flag { 1.0 } else { 0.0 }
+}
+
+fn py_tanh(x: f64) -> f64 {
+    2.0 / (1.0 + std.f64.pow(2.718281828, -2.0 * x)) - 1.0
+}
+
+pub fn build_tables() -> VocoderTables {
+    let rev = Vec.with_capacity<u64>(256u64)
+    for i in 0u64..256u64 {
+        let r: u64 = 0u64
+        let v = i
+        for _ in 0u64..8u64 {
+            r = (r * 2u64) + (v % 2u64)
+            v = v / 2u64
+        }
+        rev.push(r)
+    }
+
+    let roots = Vec.with_capacity<Cpx>(255u64)
+    let n: u64 = 1u64
+    while n <= 128u64 {
+        for i in 0u64..n {
+            let ang = (i.to_f64() * 2.0 / n.to_f64()) * std.f64.HALF_PI
+            roots.push(Cpx { re: std.f64.cos(ang), im: std.f64.sin(ang) })
+        }
+        n = n * 2u64
+    }
+
+    let window = Vec.with_capacity<f64>(256u64)
+    for i in 0u64..256u64 {
+        let ang = (i.to_f64() / 128.0) * std.f64.HALF_PI
+        window.push(std.f64.sin(ang))
+    }
+
+    let edges: Vec<f64> = []
+    let hz: u64 = 0u64
+    while hz <= 3200u64 {
+        edges.push(hz.to_f64())
+        hz = hz + 100u64
+    }
+    let tail_edges: [f64; 8] = [3500.0, 3800.0, 4150.0, 4600.0, 5200.0, 5900.0, 6700.0, 7600.0]
+    for te in tail_edges {
+        edges.push(te)
+    }
+    edges.push(8000.0)
+
+    let bins = Vec.with_capacity<BinInfo>(129u64)
+    let ei: u64 = 0u64
+    for j in 0u64..129u64 {
+        let f = 16000.0 * j.to_f64() / 256.0
+        while edges[ei + 1u64] < f {
+            ei = ei + 1u64
+        }
+        let a = (f - edges[ei]) / (edges[ei + 1u64] - edges[ei])
+        let f35 = f / 3500.0
+        let f48 = f / 4800.0
+        let vcurve = 0.998 - std.f64.min(0.31, 0.30 * f35 * f35) - 0.54 * std.f64.min(1.0, f48 * f48)
+        bins.push(BinInfo { idx: ei, lo: 1.0 - a, hi: a, voicing: vcurve })
+    }
+
+    VocoderTables { rev, roots, window, bins }
+}
+
+pub fn fft256_into(src: [Cpx], mut y: Vec<Cpx>, tables: VocoderTables) {
+    for i in 0u64..256u64 {
+        y[i] = src[tables.rev[i]]
+    }
+    let root_off: u64 = 0u64
+    let n: u64 = 1u64
+    while n <= 128u64 {
+        let step = n * 2u64
+        let j: u64 = 0u64
+        while j < 256u64 {
+            for k in 0u64..n {
+                let z = tables.roots[root_off + k]
+                let idx = j + k
+                let a = y[idx]
+                let yn = y[idx + n]
+                let bre = z.re * yn.re - z.im * yn.im
+                let bim = z.re * yn.im + z.im * yn.re
+                y[idx] = Cpx { re: a.re + bre, im: a.im + bim }
+                y[idx + n] = Cpx { re: a.re - bre, im: a.im - bim }
+            }
+            j = j + step
+        }
+        root_off = root_off + n
+        n = step
+    }
+}
+
+fn plan_phrase(ws: [str], punc: u8, model: VoiceModel) -> (Vec<Span>, Vec<f64>) {
+    let ps = extract_phones(ws)
+    let spans: Vec<Span> = []
+    let pitch: Vec<f64> = []
+    let beats: Vec<Beat> = []
+    let plen = ps.len()
+    let h_mat = model.h.view_of()
+
+    for i in 0u64..plen {
+        let pf = ps[i]
+        let l = if i > 0u64 { ps[i - 1u64].c } else { 0u64 }
+        let d = plen - 1u64 - i
+        let r = if d > 0u64 { ps[i + 1u64].c } else { 0u64 }
+        let q = if punc == 63u8 { 1.0 } else { 0.0 }
+        let df = d.to_f64()
+        let ifl = i.to_f64()
+        let g: [f64; 15] = [
+            pf.b,
+            pf.e,
+            pf.s,
+            b01(pf.last),
+            b01(pf.weak),
+            b01(pf.peak),
+            b01(pf.j == 0u64),
+            ifl / plen.to_f64() - 0.5,
+            1.0 / (1.0 + ifl * 0.4),
+            1.0 / (1.0 + df * 0.4),
+            b01(d < 3u64),
+            q,
+            q / (1.0 + df * 0.3),
+            b01(pf.c >= 1u64 && pf.c <= 10u64),
+            1.0,
+        ]
+
+        let hid: [f64; 18] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let c_off = pf.c * 18u64
+        let l_off = (NP + l) * 18u64
+        let r_off = (2u64 * NP + r) * 18u64
+        for col in 0u64..18u64 {
+            let acc = h_mat[c_off + col] + h_mat[l_off + col] + h_mat[r_off + col]
+            for m in 0u64..15u64 {
+                acc = acc + g[m] * h_mat[(3u64 * NP + m) * 18u64 + col]
+            }
+            hid[col] = py_tanh(acc / 16.0)
+        }
+
+        let out3: [f64; 3] = [0.0, 0.0, 0.0]
+        for oi in 0u64..3u64 {
+            let row_off = (141u64 + oi) * 18u64
+            let s: f64 = 0.0
+            for col in 0u64..18u64 {
+                s = s + hid[col] * h_mat[row_off + col]
+            }
+            out3[oi] = s / 16.0
+        }
+        let logdur = out3[0u64]
+        let a = out3[1u64]
+        let u = out3[2u64]
+        let raw_n = std.f64.round_ties_even(model.med_dur * std.f64.pow(2.0, logdur / 1.7) * (1.0 - 0.08 * b01(pf.weak))).to_i64()
+        let n = std.num.clamp(raw_n, 6i64, 46i64).to_u64()
+        spans.push(Span { l, c: pf.c, r, b: pf.b, e: pf.e, s: pf.s, n, weak: pf.weak })
+        if pf.peak && !pf.weak {
+            let beat_amp = std.f64.cos(pf.j.to_f64() * 1.38 * std.f64.HALF_PI)
+            beats.push(Beat { pos: pitch.len().to_f64() + n.to_f64() * 0.47, amp: beat_amp })
+        }
+        let nf = n.to_f64()
+        for k in 0u64..n {
+            pitch.push(a + (u - a) * ((k.to_f64() + 0.5) / nf - 0.26) * 2.0)
+        }
+    }
+
+    let size = pitch.len()
+    if size > 0u64 {
+        let padded = Vec.filled<f64>(size + 12u64, 0.0)
+        for _ in 0u64..3u64 {
+            let p0 = pitch[0u64]
+            let plast = pitch[size - 1u64]
+            for m in 0u64..6u64 {
+                padded[m] = p0
+                padded[size + 6u64 + m] = plast
+            }
+            for j in 0u64..size {
+                padded[j + 6u64] = pitch[j]
+            }
+            for j in 0u64..size {
+                let sum13: f64 = 0.0
+                for m in 0u64..13u64 {
+                    sum13 = sum13 + padded[j + m]
+                }
+                pitch[j] = sum13 / 13.0
+            }
+        }
+        for bt in beats {
+            let j_int = std.f64.trunc(bt.pos).to_i64()
+            let lo = std.num.max(0i64, j_int - 55i64).to_u64()
+            let hi = std.num.min(size.to_i64(), j_int + 56i64).to_u64()
+            for k in lo..hi {
+                let diff = (k.to_f64() - bt.pos) / 24.0
+                pitch[k] = pitch[k] + (0.10 + 0.22 * bt.amp) * std.f64.pow(2.71828, -(diff * diff))
+            }
+        }
+    }
+    (spans, pitch)
+}
+
+fn predict_acoustic_into(
+    l: u64,
+    c: u64,
+    r: u64,
+    b: f64,
+    e: f64,
+    s: f64,
+    d: f64,
+    t: f64,
+    model: VoiceModel,
+    mut h0: Vec<f64>,
+    mut h1: Vec<f64>,
+    mut out: Vec<f64>,
+) {
+    let a_mat = model.a.view_of()
+    let u_mat = model.u.view_of()
+    let o_mat = model.o.view_of()
+
+    let t2 = t * t
+    let qm = (1.0 - t) * (1.0 - t) / 4.0
+    let qp = (1.0 + t) * (1.0 + t) / 4.0
+    let r0 = c * 44u64
+    let r1 = (NP + c) * 44u64
+    let r2 = (2u64 * NP + c) * 44u64
+    let r3 = (3u64 * NP + l) * 44u64
+    let r4 = (4u64 * NP + r) * 44u64
+    let r5 = 210u64 * 44u64
+    let r6 = 211u64 * 44u64
+    let r7 = 212u64 * 44u64
+    let r8 = 213u64 * 44u64
+    let r9 = 214u64 * 44u64
+
+    for col in 0u64..44u64 {
+        let pre = a_mat[r0 + col]
+            + a_mat[r1 + col] * t
+            + a_mat[r2 + col] * t2
+            + a_mat[r3 + col] * qm
+            + a_mat[r4 + col] * qp
+            + 0.65 * (b * a_mat[r5 + col] + e * a_mat[r6 + col] + s * a_mat[r7 + col])
+            + d * a_mat[r8 + col]
+            + a_mat[r9 + col]
+        h0[col] = py_tanh(pre * 0.16)
+    }
+
+    for row in 0u64..40u64 {
+        let off = row * 44u64
+        let acc: f64 = 0.0
+        for col in 0u64..44u64 {
+            acc = acc + u_mat[off + col] * h0[col]
+        }
+        h1[row] = py_tanh(acc * 0.10)
+    }
+
+    for row in 0u64..41u64 {
+        let off = row * 40u64
+        let acc: f64 = 0.0
+        for col in 0u64..40u64 {
+            acc = acc + o_mat[off + col] * h1[col]
+        }
+        out[row] = acc * 0.12
+    }
+}
+
+fn build_spectrum(c_byte: u8, out: [f64], model: VoiceModel, mut ypad: Vec<f64>) -> (f64, Vec<f64>, f64) {
+    let is_fric = c_byte == 115u8 || c_byte == 83u8 || c_byte == 102u8
+    let v = if is_fric {
+        0.0
+    } else {
+        std.f64.min(1.0, std.f64.max(0.0, out[0u64] / 7.0 + 0.5))
+    }
+
+    let first = out[1u64] + model.bias[0u64]
+    let last = out[40u64] + model.bias[39u64]
+    for m in 0u64..4u64 {
+        ypad[m] = first
+        ypad[44u64 + m] = last
+    }
+    for i in 0u64..40u64 {
+        ypad[i + 4u64] = out[i + 1u64] + model.bias[i]
+    }
+
+    let x = Vec.with_capacity<f64>(40u64)
+    let sum4: f64 = 0.0
+    let fboost = if is_fric { 0.18 } else { 0.0 }
+    for i in 0u64..40u64 {
+        let s9: f64 = 0.0
+        for m in 0u64..9u64 {
+            s9 = s9 + ypad[i + m]
+        }
+        let x0i = ypad[i + 4u64]
+        let val = x0i + 0.20 * (x0i - s9 / 9.0) + fboost
+        x.push(val)
+        sum4 = sum4 + std.f64.pow(4.0, val)
+    }
+    let rms = std.f64.pow(std.f64.sqrt(sum4) + 0.3, -0.12)
+    (v, x, rms)
+}
+
+fn generate_frames(text: str, model: VoiceModel) -> Vec<Frame> fails { TtsError } {
+    let phs = split_phrases(text)
+    if phs.is_empty() {
+        fail .EmptyInput
+    }
+
+    let frames: Vec<Frame> = []
+    for _ in 0u64..18u64 {
+        frames.push(Frame { f: model.med_f0, v: 0.0, has_x: false, x: [], r: 0.0 })
+    }
+
+    let h0 = Vec.filled<f64>(44u64, 0.0)
+    let h1 = Vec.filled<f64>(40u64, 0.0)
+    let out41 = Vec.filled<f64>(41u64, 0.0)
+    let ypad = Vec.filled<f64>(48u64, 0.0)
+    let pb: [u8] = PHONES
+
+    for ph in phs {
+        let planned = plan_phrase(ph.words.view_of(), ph.punc, model)
+        let spans = planned.0
+        let pitch = planned.1
+        let idx: u64 = 0u64
+        for sp in spans {
+            let g = sp.n.to_f64() / model.med_dur
+            let j: i64 = 0i64
+            while g < 0.7 {
+                g = g * 2.0
+                j = j - 1i64
+            }
+            while g > 1.4 {
+                g = g / 2.0
+                j = j + 1i64
+            }
+            let d = 0.46 * (j.to_f64() + 2.88539 * (g - 1.0) / (g + 1.0))
+            let nf = sp.n.to_f64()
+            for k in 0u64..sp.n {
+                let t = (k.to_f64() + 0.5) / nf
+                let left = (pitch.len() - idx).to_f64()
+                let f = model.med_f0 + pitch[idx] * model.f0_scale + 3.5 * std.f64.sin(idx.to_f64() * 0.036 * std.f64.HALF_PI)
+                let tail = std.f64.max(0.0, 1.0 - left / 65.0)
+                let pdelta = if ph.punc == 63u8 {
+                    36.0
+                } else if ph.punc == 44u8 {
+                    14.0
+                } else {
+                    -10.0
+                }
+                f = f + std.f64.pow(tail, 1.6) * pdelta
+                predict_acoustic_into(sp.l, sp.c, sp.r, sp.b, sp.e, sp.s, d, t * 2.0 - 1.0, model, mut h0, mut h1, mut out41)
+                let spec = build_spectrum(pb[sp.c], out41.view_of(), model, mut ypad)
+                let s29 = std.f64.sin(idx.to_f64() * 0.029 * std.f64.HALF_PI)
+                let rms = spec.2 * (0.92 + 0.12 * s29 * s29)
+                rms = rms * (1.0 - 0.12 * b01(sp.weak) + 0.05 * pitch[idx] + 0.06 * sp.s)
+                let fade = std.f64.max(0.0, 1.0 - left / 28.0)
+                let f_clamped = std.f64.min(model.f0_max, std.f64.max(model.f0_min, f))
+                frames.push(Frame {
+                    f: f_clamped,
+                    v: spec.0,
+                    has_x: true,
+                    x: spec.1,
+                    r: rms * (1.0 - 0.50 * fade * fade),
+                })
+                idx = idx + 1u64
+            }
+        }
+        let pause_n = if ph.punc == 44u8 { 28u64 } else { 50u64 }
+        for _ in 0u64..pause_n {
+            frames.push(Frame { f: model.med_f0, v: 0.0, has_x: false, x: [], r: 0.0 })
+        }
+    }
+    frames
+}
+
+fn filter_frame_into(
+    w: [Cpx],
+    prev_x: [f64],
+    cur_x: [f64],
+    nxt_x: [f64],
+    v: f64,
+    tables: VocoderTables,
+    mut sc: VocoderScratch,
+) {
+    let p_src = if prev_x.is_empty() { cur_x } else { prev_x }
+    let n_src = if nxt_x.is_empty() { cur_x } else { nxt_x }
+
+    for i in 0u64..40u64 {
+        sc.xpad[i + 1u64] = p_src[i] * 0.28 + cur_x[i] * 0.44 + n_src[i] * 0.28
+    }
+    sc.xpad[0u64] = sc.xpad[1u64] - 2.0
+    sc.xpad[41u64] = sc.xpad[40u64] - 1.6
+
+    for j in 0u64..129u64 {
+        let b = tables.bins[j]
+        sc.g[j] = sc.xpad[b.idx] * b.lo + sc.xpad[b.idx + 1u64] * b.hi
+    }
+
+    for j in 0u64..129u64 {
+        sc.buf_a[j] = Cpx { re: sc.g[j], im: 0.0 }
+    }
+    for k in 1u64..128u64 {
+        sc.buf_a[128u64 + k] = Cpx { re: sc.g[128u64 - k], im: 0.0 }
+    }
+    fft256_into(sc.buf_a.view_of(), mut sc.buf_b, tables)
+
+    sc.buf_a[0u64] = Cpx { re: sc.buf_b[0u64].re / 256.0, im: sc.buf_b[0u64].im / 256.0 }
+    for k in 1u64..128u64 {
+        sc.buf_a[k] = Cpx { re: sc.buf_b[k].re / 128.0, im: 0.0 }
+    }
+    sc.buf_a[128u64] = Cpx { re: sc.buf_b[128u64].re / 256.0, im: sc.buf_b[128u64].im / 256.0 }
+    for k in 129u64..256u64 {
+        sc.buf_a[k] = Cpx { re: 0.0, im: 0.0 }
+    }
+    // env is placed in sc.buf_b
+    fft256_into(sc.buf_a.view_of(), mut sc.buf_b, tables)
+
+    // Save env[1..129] in sc.band temporarily? Better: compute sig into sc.buf_a using window * w -> fft into sc.band? Wait: need 256 for sig!
+    // Let's copy window * w into sc.buf_a, wait: fft256_into needs separate src & dst, so store env[1..129] in sc.band first!
+    sc.band[0u64] = Cpx { re: 0.0, im: 0.0 }
+    for i in 1u64..129u64 {
+        sc.band[i] = sc.buf_b[i]
+    }
+
+    for k in 0u64..256u64 {
+        let wk = tables.window[k]
+        sc.buf_a[k] = Cpx { re: wk * w[k].re, im: wk * w[k].im }
+    }
+    // sig is placed in sc.buf_b
+    fft256_into(sc.buf_a.view_of(), mut sc.buf_b, tables)
+
+    let vp = if v <= 0.0 { 0.0 } else { std.f64.pow(v, 0.73) }
+    let ln2 = std.f64.ln(2.0)
+    sc.buf_a[0u64] = Cpx { re: 0.0, im: 0.0 }
+    for i in 1u64..129u64 {
+        let env_i = sc.band[i]
+        let a = sc.buf_b[i]
+        let s_mirror = sc.buf_b[256u64 - i]
+        let b = Cpx { re: s_mirror.re, im: -s_mirror.im }
+        let q = tables.bins[i].voicing * vp
+        let sq = std.f64.sqrt(q)
+        let su = std.f64.sqrt(1.0 - q)
+        let mix_re = (a.re + b.re) * sq + (a.im - b.im) * su
+        let mix_im = (a.im + b.im) * sq - (a.re - b.re) * su
+        let mag = std.f64.pow(2.0, env_i.re)
+        let ang = env_i.im * ln2
+        let er = mag * std.f64.cos(ang)
+        let ei = mag * std.f64.sin(ang)
+        let bi = Cpx {
+            re: mix_re * er - mix_im * ei,
+            im: mix_re * ei + mix_im * er,
+        }
+        sc.buf_a[i] = bi
+        if i < 128u64 {
+            sc.buf_a[256u64 - i] = Cpx { re: bi.re, im: -bi.im }
+        }
+    }
+    // final IFFT spectrum -> sc.buf_b
+    fft256_into(sc.buf_a.view_of(), mut sc.buf_b, tables)
+}
+
+pub fn synthesize_samples(text: str, model: VoiceModel, tables: VocoderTables) -> Vec<i16> fails { TtsError } {
+    let frames = generate_frames(text, model)?
+    let z: u64 = 123u64
+    let phase: f64 = 0.0
+    let step: f64 = 1.0
+
+    let w = Vec.with_capacity<Cpx>(128u64 + frames.len() * 80u64)
+    for _ in 0u64..128u64 {
+        w.push(Cpx { re: 0.0, im: 0.0 })
+    }
+    let w_off: u64 = 0u64
+    let y = Vec.filled<f64>(256u64, 0.0)
+    let samples = Vec.with_capacity<i16>(frames.len() * 80u64)
+
+    let sc = VocoderScratch {
+        xpad: Vec.filled<f64>(42u64, 0.0),
+        g: Vec.filled<f64>(129u64, 0.0),
+        buf_a: Vec.filled<Cpx>(256u64, Cpx { re: 0.0, im: 0.0 }),
+        buf_b: Vec.filled<Cpx>(256u64, Cpx { re: 0.0, im: 0.0 }),
+        band: Vec.filled<Cpx>(129u64, Cpx { re: 0.0, im: 0.0 }),
+    }
+
+    for fi in 0u64..frames.len() {
+        let f = frames[fi].f
+        for _ in 0u64..80u64 {
+            z = (z * 48271u64) % 2147483647u64
+            let zf = z.to_f64()
+            w.push(Cpx { re: 0.0, im: (zf / 1073741824.0 - 1.0) * 1.73205 })
+            phase = phase + f / 16000.0
+            if phase >= step {
+                phase = phase - step
+                step = 1.0 + 0.008 * (zf / 1073741824.0 - 1.0)
+                let t = phase * 16000.0 / f
+                let a = std.f64.sqrt(16000.0 / f) * (0.90 + 0.20 * zf / 2147483648.0)
+                let wl = w.len()
+                let last1 = w[wl - 1u64]
+                let last2 = w[wl - 2u64]
+                w[wl - 1u64] = Cpx { re: last1.re + a * (1.0 - t), im: last1.im }
+                w[wl - 2u64] = Cpx { re: last2.re + a * t, im: last2.im }
+            }
+        }
+        if fi < 2u64 {
+            continue
+        }
+        let cur_idx = fi - 2u64
+        if frames[cur_idx].has_x {
+            let prev_idx = if fi >= 3u64 { fi - 3u64 } else { 0u64 }
+            let nxt_idx = fi - 1u64
+            let prev_slice = if frames[prev_idx].has_x { frames[prev_idx].x.view_of() } else { frames[cur_idx].x.view_of() }
+            let cur_slice = frames[cur_idx].x.view_of()
+            let nxt_slice = if frames[nxt_idx].has_x { frames[nxt_idx].x.view_of() } else { frames[cur_idx].x.view_of() }
+            let w_win = w.view_of()[w_off..(w_off + 256u64)]
+            filter_frame_into(w_win, prev_slice, cur_slice, nxt_slice, frames[cur_idx].v, tables, mut sc)
+            let scale = frames[cur_idx].r * 80.0 / 65536.0
+            for i in 0u64..256u64 {
+                let ci = if i == 0u64 { 0u64 } else { 256u64 - i }
+                y[i] = y[i] + tables.window[i] * sc.buf_b[ci].re * scale
+            }
+        }
+
+        for i in 0u64..80u64 {
+            let a = y[i] * 1.74
+            let shaped = std.f64.min(0.995, std.f64.max(-0.995, a / (1.0 + 0.18 * a * a)))
+            let s16 = std.f64.trunc(shaped * 31700.0).to_i16()
+            samples.push(s16)
+        }
+        for i in 0u64..176u64 {
+            y[i] = y[i + 80u64]
+        }
+        for i in 176u64..256u64 {
+            y[i] = 0.0
+        }
+        w_off = w_off + 80u64
+    }
+    samples
+}
+
+pub fn samples_to_pcm_bytes(samples: [i16]) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(samples.len() * 2u64)
+    for s in samples {
+        out.push_u16_le(s.to_u16())
+    }
+    out
+}
+
+pub fn encode_pcm_wav(samples: [i16]) -> std.bytes.Bytes {
+    let pcm_len = (samples.len() * 2u64).to_u32()
+    let out = std.bytes.Bytes.with_capacity(samples.len() * 2u64 + 44u64)
+    out.push_str("RIFF")
+    out.push_u32_le(pcm_len + 36u32)
+    out.push_str("WAVEfmt ")
+    out.push_u32_le(16u32)
+    out.push_u16_le(1u16)
+    out.push_u16_le(1u16)
+    out.push_u32_le(16000u32)
+    out.push_u32_le(32000u32)
+    out.push_u16_le(2u16)
+    out.push_u16_le(16u16)
+    out.push_str("data")
+    out.push_u32_le(pcm_len)
+    for s in samples {
+        out.push_u16_le(s.to_u16())
+    }
+    out
+}

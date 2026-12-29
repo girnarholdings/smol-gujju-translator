@@ -1,0 +1,218 @@
+namespace smol_gujju_tts
+
+// Standard 4-bit IMA-ADPCM WAV (wFormatTag = 0x0011, 16 kHz mono, 256-byte blocks = 505 samples/block).
+// Shrinks 16-bit PCM WAV audio by 3.96x (~8.08 KB/s vs 32 KB/s) while staying playable in standard
+// WAV tools (ffmpeg, VLC, browsers, Audacity) and decodable back to 16-bit PCM WAV with zero deps.
+
+const IMA_INDEX_TABLE: [i64; 16] = [
+    -1i64, -1i64, -1i64, -1i64, 2i64, 4i64, 6i64, 8i64,
+    -1i64, -1i64, -1i64, -1i64, 2i64, 4i64, 6i64, 8i64,
+]
+
+const IMA_STEP_TABLE: [i64; 89] = [
+    7i64, 8i64, 9i64, 10i64, 11i64, 12i64, 13i64, 14i64, 16i64, 17i64,
+    19i64, 21i64, 23i64, 25i64, 28i64, 31i64, 34i64, 37i64, 41i64, 45i64,
+    50i64, 55i64, 60i64, 66i64, 73i64, 80i64, 88i64, 97i64, 107i64, 118i64,
+    130i64, 143i64, 157i64, 173i64, 190i64, 209i64, 230i64, 253i64, 279i64, 307i64,
+    337i64, 371i64, 408i64, 449i64, 494i64, 544i64, 598i64, 658i64, 724i64, 796i64,
+    876i64, 963i64, 1060i64, 1166i64, 1282i64, 1411i64, 1552i64, 1707i64, 1878i64, 2066i64,
+    2272i64, 2499i64, 2749i64, 3024i64, 3327i64, 3660i64, 4026i64, 4428i64, 4871i64, 5358i64,
+    5894i64, 6484i64, 7132i64, 7845i64, 8630i64, 9493i64, 10442i64, 11487i64, 12635i64, 13899i64,
+    15289i64, 16818i64, 18500i64, 20350i64, 22385i64, 24623i64, 27086i64, 29794i64, 32767i64,
+]
+
+@derive(Copy, Show)
+pub enum AdpcmError {
+    InvalidWav
+}
+
+fn ima_encode_nibble(sample: i64, pred_in: i64, idx_in: i64) -> (u8, i64, i64) {
+    let pred = pred_in
+    let idx = idx_in
+    let step = IMA_STEP_TABLE[idx.to_u64()]
+    let diff = sample - pred
+    let code: u8 = if diff < 0i64 {
+        diff = -diff
+        8u8
+    } else {
+        0u8
+    }
+    let vpdiff = step / 8i64
+    if diff >= step {
+        code = code + 4u8
+        diff = diff - step
+        vpdiff = vpdiff + step
+    }
+    if diff >= step / 2i64 {
+        code = code + 2u8
+        diff = diff - step / 2i64
+        vpdiff = vpdiff + step / 2i64
+    }
+    if diff >= step / 4i64 {
+        code = code + 1u8
+        vpdiff = vpdiff + step / 4i64
+    }
+    if code >= 8u8 {
+        pred = pred - vpdiff
+    } else {
+        pred = pred + vpdiff
+    }
+    pred = std.num.clamp(pred, -32768i64, 32767i64)
+    idx = std.num.clamp(idx + IMA_INDEX_TABLE[code.to_u64()], 0i64, 88i64)
+    (code, pred, idx)
+}
+
+fn ima_decode_nibble(code: u8, pred_in: i64, idx_in: i64) -> (i16, i64, i64) {
+    let pred = pred_in
+    let idx = idx_in
+    let step = IMA_STEP_TABLE[idx.to_u64()]
+    let vpdiff = step / 8i64
+    let mag = code % 8u8
+    if mag >= 4u8 {
+        vpdiff = vpdiff + step
+    }
+    if (mag % 4u8) >= 2u8 {
+        vpdiff = vpdiff + step / 2i64
+    }
+    if (mag % 2u8) == 1u8 {
+        vpdiff = vpdiff + step / 4i64
+    }
+    if code >= 8u8 {
+        pred = pred - vpdiff
+    } else {
+        pred = pred + vpdiff
+    }
+    pred = std.num.clamp(pred, -32768i64, 32767i64)
+    idx = std.num.clamp(idx + IMA_INDEX_TABLE[code.to_u64()], 0i64, 88i64)
+    (pred.to_i16(), pred, idx)
+}
+
+pub fn encode_ima_adpcm_wav(samples: [i16]) -> std.bytes.Bytes {
+    let block_align: u64 = 256u64
+    let spb: u64 = 505u64
+    let total = samples.len()
+    let n_blocks = if total == 0u64 { 1u64 } else { (total + spb - 1u64) / spb }
+    let data_bytes = (n_blocks * block_align).to_u32()
+
+    // WAVE header with 20-byte IMA-ADPCM fmt chunk + 4-byte fact chunk = 60-byte header
+    let out = std.bytes.Bytes.with_capacity(60u64 + n_blocks * block_align)
+    out.push_str("RIFF")
+    out.push_u32_le(52u32 + data_bytes)
+    out.push_str("WAVEfmt ")
+    out.push_u32_le(20u32)
+    out.push_u16_le(0x0011u16)
+    out.push_u16_le(1u16)
+    out.push_u32_le(16000u32)
+    out.push_u32_le(8110u32)
+    out.push_u16_le(256u16)
+    out.push_u16_le(4u16)
+    out.push_u16_le(2u16)
+    out.push_u16_le(505u16)
+    out.push_str("fact")
+    out.push_u32_le(4u32)
+    out.push_u32_le(total.to_u32())
+    out.push_str("data")
+    out.push_u32_le(data_bytes)
+
+    let idx: i64 = 0i64
+    for bi in 0u64..n_blocks {
+        let base = bi * spb
+        let s0 = if base < total { samples[base].to_i64() } else { 0i64 }
+        let pred = s0
+        out.push_u16_le(s0.to_i16().to_u16())
+        out.push_byte(idx.to_u8())
+        out.push_byte(0u8)
+
+        let pair: u64 = 0u64
+        while pair < 252u64 {
+            let si0 = base + 1u64 + pair * 2u64
+            let si1 = si0 + 1u64
+            let v0 = if si0 < total { samples[si0].to_i64() } else { pred }
+            let r0 = ima_encode_nibble(v0, pred, idx)
+            pred = r0.1
+            idx = r0.2
+            let v1 = if si1 < total { samples[si1].to_i64() } else { pred }
+            let r1 = ima_encode_nibble(v1, pred, idx)
+            pred = r1.1
+            idx = r1.2
+            out.push_byte(r0.0 + r1.0 * 16u8)
+            pair = pair + 1u64
+        }
+    }
+    out
+}
+
+pub fn decode_ima_adpcm_wav(wav: [u8]) -> Vec<i16> fails { AdpcmError } {
+    let r = std.bytes.Reader.new(wav)
+    let riff = r.take(4u64) ?? fail .InvalidWav
+    let _size = r.u32_le() ?? fail .InvalidWav
+    let wave = r.take(4u64) ?? fail .InvalidWav
+    if !std.bytes.eq(riff, "RIFF") || !std.bytes.eq(wave, "WAVE") {
+        fail .InvalidWav
+    }
+
+    let block_align: u64 = 256u64
+    let fact_samples: Option<u64> = .None
+    let data_slice: Option<[u8]> = .None
+
+    while r.remaining() >= 8u64 {
+        let tag = r.take(4u64) ?? fail .InvalidWav
+        let clen = (r.u32_le() ?? fail .InvalidWav).to_u64()
+        let body = r.take(clen) ?? fail .InvalidWav
+        if (clen % 2u64) == 1u64 && r.remaining() > 0u64 {
+            let _ = r.skip(1u64)
+        }
+        if std.bytes.eq(tag, "fmt ") {
+            let fr = std.bytes.Reader.new(body)
+            let fmt_tag = fr.u16_le() ?? fail .InvalidWav
+            let ch = fr.u16_le() ?? fail .InvalidWav
+            if fmt_tag != 0x0011u16 || ch != 1u16 {
+                fail .InvalidWav
+            }
+            let _sr = fr.u32_le() ?? fail .InvalidWav
+            let _br = fr.u32_le() ?? fail .InvalidWav
+            block_align = (fr.u16_le() ?? fail .InvalidWav).to_u64()
+        } else if std.bytes.eq(tag, "fact") && body.len() >= 4u64 {
+            let fr = std.bytes.Reader.new(body)
+            fact_samples = .Some((fr.u32_le() ?? fail .InvalidWav).to_u64())
+        } else if std.bytes.eq(tag, "data") {
+            data_slice = .Some(body)
+        }
+    }
+
+    let data = data_slice ?? fail .InvalidWav
+    if block_align < 4u64 {
+        fail .InvalidWav
+    }
+    let n_blocks = data.len() / block_align
+    let spb = 1u64 + (block_align - 4u64) * 2u64
+    let out = Vec.with_capacity<i16>(n_blocks * spb)
+
+    for bi in 0u64..n_blocks {
+        let off = bi * block_align
+        let br = std.bytes.Reader.new(data[off..(off + block_align)])
+        let s0_u16 = br.u16_le() ?? fail .InvalidWav
+        let s0 = s0_u16.to_i16()
+        let idx = std.num.clamp((br.u8() ?? fail .InvalidWav).to_i64(), 0i64, 88i64)
+        let _pad = br.u8() ?? fail .InvalidWav
+        let pred = s0.to_i64()
+        out.push(s0)
+        for _ in 0u64..(block_align - 4u64) {
+            let byte = br.u8() ?? fail .InvalidWav
+            let d0 = ima_decode_nibble(byte % 16u8, pred, idx)
+            out.push(d0.0)
+            pred = d0.1
+            idx = d0.2
+            let d1 = ima_decode_nibble(byte / 16u8, pred, idx)
+            out.push(d1.0)
+            pred = d1.1
+            idx = d1.2
+        }
+    }
+    if fact_samples is .Some(n) {
+        if n < out.len() {
+            out.truncate(n)
+        }
+    }
+    out
+}

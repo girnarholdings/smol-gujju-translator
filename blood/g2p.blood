@@ -1,0 +1,443 @@
+namespace smol_gujju_tts
+
+pub const PHONES: str = " @AiueEoOYWkKgGcCjJTXDQNtFZdnpfbBmyrlLvSsh"
+pub const NP: u64 = 42u64
+
+const CN_MAP: str = "kKgGncCjJnTXDQNtFdZn pfbBmyr lL vSSsh"
+const IV_MAP: [str; 16] = ["@", "A", "i", "i", "u", "u", "ru", "", "E", "", "e", "Y", "O", "", "o", "W"]
+const MT_MAP: [str; 15] = ["A", "i", "i", "u", "u", "ru", "ru", "E", "", "e", "Y", "O", "", "o", "W"]
+const DG_MAP: [str; 10] = ["Suny@", "ek", "be", "tr@N", "cAr", "pAnc", "C@", "sAt", "AX", "n@v"]
+const RM1: [str; 26] = ["@", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "k", "r", "s", "t", "u", "v", "v", "ks", "y", "j"]
+
+@derive(Copy)
+struct Tok {
+    kind: u8
+    ph: u8
+    explicit: bool
+}
+
+pub struct Phrase {
+    pub words: Vec<str>
+    pub punc: u8
+}
+
+@derive(Copy)
+pub struct PhoneFeat {
+    pub c: u64
+    pub b: f64
+    pub e: f64
+    pub s: f64
+    pub last: bool
+    pub weak: bool
+    pub peak: bool
+    pub j: u64
+}
+
+pub fn p_index(b: u8) -> Option<u64> {
+    let pb: [u8] = PHONES
+    let i: u64 = 0u64
+    while i < pb.len() {
+        if pb[i] == b {
+            return .Some(i)
+        }
+        i = i + 1u64
+    }
+    .None
+}
+
+pub fn is_vowel_byte(b: u8) -> bool {
+    match p_index(b) {
+        .Some(k) => k >= 1u64 && k <= 10u64
+        .None => false
+    }
+}
+
+fn cn_lookup(cp: u32) -> Option<u8> {
+    if cp >= 0x0a95u32 && cp <= 0x0ab9u32 {
+        let b = CN_MAP.byte((cp - 0x0a95u32).to_u64())
+        if b != 32u8 { .Some(b) } else { .None }
+    } else {
+        .None
+    }
+}
+
+fn iv_lookup(cp: u32) -> str {
+    if cp >= 0x0a85u32 && cp <= 0x0a94u32 {
+        IV_MAP[(cp - 0x0a85u32).to_u64()]
+    } else {
+        ""
+    }
+}
+
+fn mt_lookup(cp: u32) -> str {
+    if cp >= 0x0abeu32 && cp <= 0x0accu32 {
+        MT_MAP[(cp - 0x0abeu32).to_u64()]
+    } else {
+        ""
+    }
+}
+
+fn dg_lookup_cp(cp: u32) -> Option<str> {
+    if cp >= 0x30u32 && cp <= 0x39u32 {
+        .Some(DG_MAP[(cp - 0x30u32).to_u64()])
+    } else if cp >= 0x0ae6u32 && cp <= 0x0aefu32 {
+        .Some(DG_MAP[(cp - 0x0ae6u32).to_u64()])
+    } else {
+        .None
+    }
+}
+
+fn to_scalars(s: str) -> Vec<u32> {
+    let out: Vec<u32> = []
+    for ch in s.chars() {
+        let cp: u32 = ch
+        out.push(cp)
+    }
+    out
+}
+
+fn is_labial(b: u8) -> bool {
+    b == 112u8 || b == 102u8 || b == 98u8 || b == 66u8 || b == 109u8
+}
+
+fn is_retroflex(b: u8) -> bool {
+    b == 84u8 || b == 88u8 || b == 68u8 || b == 81u8 || b == 78u8
+}
+
+pub fn g2p_gu(w: str) -> str {
+    let cps_vec = to_scalars(w)
+    let cps = cps_vec.view_of()
+    let n = cps.len()
+    let toks: Vec<Tok> = []
+    let i: u64 = 0u64
+    while i < n {
+        let ch = cps[i]
+        if ch == 0x0a9cu32 && i + 2u64 < n && cps[i + 1u64] == 0x0acdu32 && cps[i + 2u64] == 0x0a9eu32 {
+            toks.push(Tok { kind: 67u8, ph: 103u8, explicit: true })
+            toks.push(Tok { kind: 67u8, ph: 110u8, explicit: false })
+            i = i + 3u64
+            if i < n && cps[i] == 0x0acdu32 {
+                let last = toks.len() - 1u64
+                toks[last] = Tok { kind: 67u8, ph: 110u8, explicit: true }
+                i = i + 1u64
+            } else if i < n && !mt_lookup(cps[i]).is_empty() {
+                let mb: [u8] = mt_lookup(cps[i])
+                for s in mb {
+                    toks.push(Tok { kind: if is_vowel_byte(s) { 86u8 } else { 67u8 }, ph: s, explicit: true })
+                }
+                i = i + 1u64
+            } else {
+                toks.push(Tok { kind: 86u8, ph: 64u8, explicit: false })
+            }
+        } else if cn_lookup(ch) is .Some(c) {
+            i = i + 1u64
+            if i < n && cps[i] == 0x0abcu32 {
+                i = i + 1u64
+            }
+            if i < n && cps[i] == 0x0acdu32 {
+                toks.push(Tok { kind: 67u8, ph: c, explicit: true })
+                i = i + 1u64
+            } else if i < n && !mt_lookup(cps[i]).is_empty() {
+                toks.push(Tok { kind: 67u8, ph: c, explicit: false })
+                let mb: [u8] = mt_lookup(cps[i])
+                for s in mb {
+                    toks.push(Tok { kind: if is_vowel_byte(s) { 86u8 } else { 67u8 }, ph: s, explicit: true })
+                }
+                i = i + 1u64
+            } else {
+                toks.push(Tok { kind: 67u8, ph: c, explicit: false })
+                toks.push(Tok { kind: 86u8, ph: 64u8, explicit: false })
+            }
+        } else if !iv_lookup(ch).is_empty() {
+            let ib: [u8] = iv_lookup(ch)
+            for s in ib {
+                toks.push(Tok { kind: if is_vowel_byte(s) { 86u8 } else { 67u8 }, ph: s, explicit: true })
+            }
+            i = i + 1u64
+        } else if ch == 0x0a81u32 || ch == 0x0a82u32 {
+            toks.push(Tok { kind: 78u8, ph: 110u8, explicit: true })
+            i = i + 1u64
+        } else if ch == 0x0a83u32 {
+            toks.push(Tok { kind: 67u8, ph: 104u8, explicit: true })
+            i = i + 1u64
+        } else {
+            i = i + 1u64
+        }
+    }
+    if toks.is_empty() {
+        return ""
+    }
+
+    let res: Vec<Tok> = []
+    for idx in 0u64..toks.len() {
+        let t = toks[idx]
+        if t.kind == 78u8 {
+            let found: Option<u8> = .None
+            let k = idx + 1u64
+            while k < toks.len() {
+                if toks[k].kind == 67u8 {
+                    found = .Some(toks[k].ph)
+                    break
+                }
+                k = k + 1u64
+            }
+            if found is .Some(nxt) {
+                let ph = if is_labial(nxt) { 109u8 } else if is_retroflex(nxt) { 78u8 } else { 110u8 }
+                res.push(Tok { kind: 67u8, ph, explicit: true })
+            }
+        } else {
+            res.push(t)
+        }
+    }
+    if res.is_empty() {
+        return ""
+    }
+
+    let tl = res.len()
+    let vi_count: u64 = 0u64
+    for t in res {
+        if t.kind == 86u8 {
+            vi_count = vi_count + 1u64
+        }
+    }
+    let keep = Vec.filled<bool>(tl, true)
+    if vi_count >= 2u64 && res[tl - 1u64].kind == 86u8 && res[tl - 1u64].ph == 64u8 && !res[tl - 1u64].explicit {
+        let cluster = tl >= 3u64 && res[tl - 2u64].kind == 67u8 && res[tl - 3u64].kind == 67u8 && res[tl - 3u64].explicit
+        if !cluster {
+            keep[tl - 1u64] = false
+        }
+    }
+    if tl >= 5u64 {
+        let idx = tl - 3u64
+        while idx >= 2u64 {
+            if keep[idx] && res[idx].kind == 86u8 && res[idx].ph == 64u8 && !res[idx].explicit {
+                if res[idx - 1u64].kind == 67u8 && !res[idx - 1u64].explicit
+                    && res[idx - 2u64].kind == 86u8 && keep[idx - 2u64]
+                    && res[idx + 1u64].kind == 67u8 && !res[idx + 1u64].explicit
+                    && res[idx + 2u64].kind == 86u8 && keep[idx + 2u64]
+                    && res[idx - 1u64].ph != 104u8 {
+                    keep[idx] = false
+                }
+            }
+            idx = idx - 1u64
+        }
+    }
+
+    let out = ""
+    for j in 0u64..tl {
+        if keep[j] {
+            let ph = res[j].ph
+            if p_index(ph) is .Some(pi) {
+                if pi >= 1u64 {
+                    std.text.push_byte(mut out, ph)
+                }
+            }
+        }
+    }
+    out
+}
+
+fn rw_lookup(w: str) -> Option<str> {
+    if w == "cho" || w == "chho" { .Some("Co") }
+    else if w == "che" || w == "chhe" { .Some("Ce") }
+    else if w == "chu" || w == "chhu" { .Some("Cu") }
+    else if w == "bhai" { .Some("BAi") }
+    else if w == "mota" { .Some("moTA") }
+    else if w == "kyare" { .Some("kyAre") }
+    else if w == "bau" { .Some("b@hu") }
+    else if w == "bauj" { .Some("b@huj") }
+    else if w == "pohchisu" { .Some("p@honciSu") }
+    else { .None }
+}
+
+fn rm_step(wb: [u8], at: u64) -> (str, u64) {
+    let rem = wb.len() - at
+    if rem >= 3u64 {
+        let b0 = wb[at]
+        let b1 = wb[at + 1u64]
+        let b2 = wb[at + 2u64]
+        if b0 == 110u8 && b1 == 103u8 && b2 == 104u8 { return ("nG", 3u64) }
+        if b0 == 99u8 && b1 == 104u8 && b2 == 104u8 { return ("C", 3u64) }
+    }
+    if rem >= 2u64 {
+        let b0 = wb[at]
+        let b1 = wb[at + 1u64]
+        if b1 == 104u8 {
+            if b0 == 107u8 { return ("K", 2u64) }
+            if b0 == 103u8 { return ("G", 2u64) }
+            if b0 == 99u8 { return ("c", 2u64) }
+            if b0 == 106u8 { return ("J", 2u64) }
+            if b0 == 116u8 { return ("F", 2u64) }
+            if b0 == 100u8 { return ("Z", 2u64) }
+            if b0 == 112u8 { return ("f", 2u64) }
+            if b0 == 98u8 { return ("B", 2u64) }
+            if b0 == 115u8 { return ("S", 2u64) }
+        }
+        if b0 == 97u8 && b1 == 97u8 { return ("A", 2u64) }
+        if b0 == 101u8 && b1 == 101u8 { return ("i", 2u64) }
+        if b0 == 105u8 && b1 == 105u8 { return ("i", 2u64) }
+        if b0 == 111u8 && b1 == 111u8 { return ("u", 2u64) }
+        if b0 == 117u8 && b1 == 117u8 { return ("u", 2u64) }
+        if b0 == 97u8 && b1 == 105u8 { return ("Y", 2u64) }
+        if b0 == 97u8 && b1 == 117u8 { return ("W", 2u64) }
+        if b0 == 110u8 && (b1 == 103u8 || b1 == 121u8) { return ("n", 2u64) }
+    }
+    let c = wb[at]
+    if c >= 97u8 && c <= 122u8 {
+        return (RM1[(c - 97u8).to_u64()], 1u64)
+    }
+    ("", 0u64)
+}
+
+pub fn read_word(w: str) -> str {
+    let cps = to_scalars(w)
+    if cps.len() == 1u64 {
+        if dg_lookup_cp(cps[0u64]) is .Some(d) {
+            return d
+        }
+    }
+    for cp in cps {
+        if cp >= 0x0a80u32 && cp <= 0x0affu32 {
+            return g2p_gu(w)
+        }
+    }
+    let low = std.text.ascii_lower_str(w)
+    if rw_lookup(low) is .Some(rw) {
+        return rw
+    }
+    let wb: [u8] = low
+    let out = ""
+    let i: u64 = 0u64
+    let n = wb.len()
+    while i < n {
+        if i + 2u64 == n && wb[i] == 97u8 && wb[i + 1u64] == 105u8 {
+            out.push("Ai")
+            break
+        }
+        if i + 1u64 == n && wb[i] == 97u8 && n > 1u64 {
+            out.push("A")
+            break
+        }
+        let step = rm_step(wb, i)
+        if step.1 > 0u64 {
+            out.push(step.0)
+            i = i + step.1
+        } else {
+            i = i + 1u64
+        }
+    }
+    out
+}
+
+fn is_weak_word(p: str) -> bool {
+    p == "ne" || p == "mA" || p == "Fi" || p == "no" || p == "ni" || p == "nu" || p == "nA"
+        || p == "ke" || p == "to" || p == "p@N" || p == "Ce" || p == "h@tu" || p == "h@tA"
+        || p == "h@ti" || p == "@ne" || p == "e" || p == "@" || p == "j" || p == "j@"
+}
+
+fn is_word_cp(cp: u32) -> bool {
+    let gu_non_digit = cp >= 0x0a80u32 && cp <= 0x0affu32 && !(cp >= 0x0ae6u32 && cp <= 0x0aefu32)
+    let ascii_alpha = (cp >= 0x41u32 && cp <= 0x5au32) || (cp >= 0x61u32 && cp <= 0x7au32)
+    gu_non_digit || ascii_alpha
+}
+
+fn is_break_cp(cp: u32) -> bool {
+    cp == 46u32 || cp == 44u32 || cp == 33u32 || cp == 63u32 || cp == 59u32 || cp == 58u32
+        || cp == 10u32 || cp == 0x0964u32 || cp == 0x0965u32
+}
+
+pub fn split_phrases(text: str) -> Vec<Phrase> {
+    let trimmed = text.trim()
+    let cps: Vec<u32> = []
+    for ch in trimmed.chars() {
+        let cp: u32 = ch
+        cps.push(cp)
+    }
+    cps.push(46u32)
+
+    let out: Vec<Phrase> = []
+    let ws: Vec<str> = []
+    let w = ""
+    for cp in cps {
+        if is_word_cp(cp) {
+            std.text.push_scalar(mut w, cp)
+        } else {
+            if !w.is_empty() {
+                ws.push(w)
+                w = ""
+            }
+            if dg_lookup_cp(cp).is_some() {
+                ws.push(std.text.from_scalar(cp))
+            }
+            if !ws.is_empty() && (is_break_cp(cp) || ws.len() > 26u64) {
+                let punc = if cp == 63u32 {
+                    63u8
+                } else if cp == 44u32 || cp == 59u32 || cp == 58u32 {
+                    44u8
+                } else {
+                    46u8
+                }
+                out.push(Phrase { words: ws, punc })
+                ws = []
+            }
+        }
+    }
+    out
+}
+
+pub fn extract_phones(ws: [str]) -> Vec<PhoneFeat> {
+    let res: Vec<PhoneFeat> = []
+    for j in 0u64..ws.len() {
+        let p = read_word(ws[j])
+        if p.is_empty() {
+            continue
+        }
+        let pb: [u8] = p
+        let vs: Vec<u64> = []
+        for i in 0u64..pb.len() {
+            if is_vowel_byte(pb[i]) {
+                vs.push(i)
+            }
+        }
+        let k: u64 = if vs.is_empty() { 0u64 } else { vs[0u64] }
+        for vi in vs {
+            if pb[vi] != 64u8 {
+                k = vi
+                break
+            }
+        }
+        let weak = is_weak_word(p)
+        for i in 0u64..pb.len() {
+            let ki_abs = (k.to_i64() - i.to_i64()).abs()
+            let stress = if ki_abs <= 2i64 && pb[k] != 64u8 {
+                let rhs = ki_abs.to_f64() + (if k < i { 0.3 } else { 0.0 })
+                let lim = std.num.min(vs.len(), 4u64)
+                let ok = true
+                for m in 0u64..lim {
+                    let x = vs[m]
+                    let xi_abs = (x.to_i64() - i.to_i64()).abs()
+                    let lhs = xi_abs.to_f64() + (if x < i { 0.3 } else { 0.0 })
+                    if lhs < rhs {
+                        ok = false
+                        break
+                    }
+                }
+                ok
+            } else {
+                false
+            }
+            let c_idx = p_index(pb[i]) ?? 0u64
+            res.push(PhoneFeat {
+                c: c_idx,
+                b: if i == 0u64 { 0.5 } else { -0.5 },
+                e: if i + 1u64 == pb.len() { 0.5 } else { -0.5 },
+                s: if stress { 0.5 } else { -0.5 },
+                last: j + 1u64 == ws.len(),
+                weak,
+                peak: i == k,
+                j,
+            })
+        }
+    }
+    res
+}

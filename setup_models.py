@@ -2,16 +2,18 @@
 """Reproducibly download and shrink all models for smol-gujju-translator.
 
 Keeping binary weights out of git keeps the repository < 2 MB while letting any
-machine reproduce the exact ~58 MB (or ultra-smol) offline speech-to-speech bundle:
+machine reproduce the exact ~52.44 MB (`ultra_smol`) offline speech-to-speech bundle:
 
   1. STT: `udgamlabs/shruti-gujarati` (Apache-2.0) -> `models/shruti/shruti-gujarati.cact` (29.74 MB)
-  2. MT : `sulabhkatiyar/indic-translate-mini` (INT8 source) -> pruned Gu<->En vocab,
-          tied embeddings, and 4-bit MatMulNBits quantization -> `models/itm_gu_en_q4/` (28.39 MB)
-          (plus `models/ultra_smol/` when `compress/shrink_v2.py` is available).
+  2. MT : `sulabhkatiyar/indic-translate-mini` (INT8 source) -> `compress/shrink_v2.py`
+          (pruned 3,462-piece SentencePiece & tied 4-bit embeddings + outlier-preserving
+          `[-8..+7]` Q4 MatMulNBits + FP16 scales/norms + shared decoder attention)
+          -> `models/ultra_smol/` (22.65 MB raw / 19.84 MB `.tar.xz`)
+          (with optional `--legacy-q4` fallback via `shrink_mt.py` -> `models/itm_gu_en_q4/`).
 
 Usage:
   python setup_models.py
-  python setup_models.py --clean-source   # remove intermediate models/itm/ after shrinking
+  python setup_models.py --clean-source   # remove intermediate 60 MB models/itm/ after shrinking
   python setup_models.py --verify-only    # verify existing local models without network
 """
 
@@ -107,26 +109,45 @@ def download_itm_source(models_dir: Path, force: bool = False) -> Path:
     return itm_dir
 
 
-def build_shrunk_mt(models_dir: Path, block_size: int = 32, force: bool = False) -> None:
-    q4_dir = models_dir / "itm_gu_en_q4"
-    q4_required = ["encoder.onnx", "decoder_side0.onnx", "decoder_side1.onnx", "vocab_gu_en.npz", "spm.model", "config.json"]
-
-    if force or not all((q4_dir / f).exists() for f in q4_required):
-        download_itm_source(models_dir, force=force)
-        print(f"[MT ] Shrinking -> {q4_dir.relative_to(ROOT)} (Q4 block_size={block_size}) ...")
-        subprocess.run([sys.executable, str(ROOT / "shrink_mt.py"), str(block_size)], check=True, cwd=str(ROOT))
-    else:
-        print(f"[MT ] Using existing {q4_dir.relative_to(ROOT)} ({_dir_bytes(q4_dir) / 1e6:.2f} MB)")
-
+def build_shrunk_mt(
+    models_dir: Path,
+    block_size: int = 32,
+    legacy_q4: bool = False,
+    force: bool = False,
+) -> None:
     ultra_script = ROOT / "compress" / "shrink_v2.py"
     ultra_dir = models_dir / "ultra_smol"
+    ultra_required = [
+        "encoder.onnx",
+        "decoder_side0.onnx",
+        "decoder_side1.onnx",
+        "dec_shared.bin",
+        "vocab_gu_en.npz",
+        "spm.model",
+        "config.json",
+    ]
+
     if ultra_script.exists():
-        if force or not ultra_dir.exists() or _dir_bytes(ultra_dir) == 0:
-            download_itm_source(models_dir, force=False)
-            print(f"[MT ] Running ultra-smol hill-climbed compressor ({ultra_script.relative_to(ROOT)}) ...")
-            subprocess.run([sys.executable, str(ultra_script)], check=True, cwd=str(ROOT))
+        if force or not all((ultra_dir / f).exists() for f in ultra_required):
+            download_itm_source(models_dir, force=force)
+            print(f"[MT ] Building ultra_smol bundle via {ultra_script.relative_to(ROOT)} -> {ultra_dir.relative_to(ROOT)} ...")
+            subprocess.run(
+                [sys.executable, str(ultra_script), "--dst", str(ultra_dir)],
+                check=True,
+                cwd=str(ROOT),
+            )
         else:
             print(f"[MT ] Using existing {ultra_dir.relative_to(ROOT)} ({_dir_bytes(ultra_dir) / 1e6:.2f} MB)")
+
+    if legacy_q4 or not ultra_script.exists():
+        q4_dir = models_dir / "itm_gu_en_q4"
+        q4_required = ["encoder.onnx", "decoder_side0.onnx", "decoder_side1.onnx", "vocab_gu_en.npz", "spm.model", "config.json"]
+        if force or not all((q4_dir / f).exists() for f in q4_required):
+            download_itm_source(models_dir, force=force)
+            print(f"[MT ] Shrinking baseline Q4 -> {q4_dir.relative_to(ROOT)} (block_size={block_size}) ...")
+            subprocess.run([sys.executable, str(ROOT / "shrink_mt.py"), str(block_size)], check=True, cwd=str(ROOT))
+        else:
+            print(f"[MT ] Using existing {q4_dir.relative_to(ROOT)} ({_dir_bytes(q4_dir) / 1e6:.2f} MB)")
 
 
 def verify_models(models_dir: Path) -> int:
@@ -147,18 +168,27 @@ def verify_models(models_dir: Path) -> int:
     tts_b = sum(f.stat().st_size for f in (ROOT / "tts_engines").glob("*.py"))
     tot_b = stt_b + mt_b + tts_b
 
+    teacher_b = sum(
+        (ROOT / "teacher" / fn).stat().st_size
+        for fn in ("__init__.py", "tutor.py", "taste_kb.json")
+        if (ROOT / "teacher" / fn).exists()
+    )
+
     print("\n=== Verified Offline Runtime Footprint ===")
     print(f"  STT ({cact.relative_to(ROOT)}) : {stt_b:>10,d} B ({stt_b / 1e6:.2f} MB)")
-    print(f"  MT  ({active_mt.relative_to(ROOT)})        : {mt_b:>10,d} B ({mt_b / 1e6:.2f} MB)")
-    print(f"  TTS (tts_engines/*.py)                  : {tts_b:>10,d} B ({tts_b / 1e3:.1f} KB)")
-    print(f"  TOTAL                                   : {tot_b:>10,d} B ({tot_b / 1e6:.2f} MB)")
+    print(f"  MT  ({active_mt.relative_to(ROOT)})          : {mt_b:>10,d} B ({mt_b / 1e6:.2f} MB)")
+    print(f"  TTS (tts_engines/*.py, 0-import UTF-8)  : {tts_b:>10,d} B ({tts_b / 1e3:.1f} KB)")
+    print(f"  ACTIVE S2S TOTAL (STT + MT + TTS)       : {tot_b:>10,d} B ({tot_b / 1e6:.2f} MB / {tot_b / (1024**2):.2f} MiB)")
+    if teacher_b:
+        print(f"  + Teacher & Taste Layer (teacher/)      : {teacher_b:>10,d} B ({teacher_b / 1e3:.1f} KB)")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Download and shrink offline models for smol-gujju-translator")
     parser.add_argument("--models-dir", type=Path, default=MODELS_DIR, help="Target models directory")
-    parser.add_argument("--block-size", type=int, default=32, help="Q4 MatMulNBits block size for baseline shrink_mt.py")
+    parser.add_argument("--block-size", type=int, default=32, help="Q4 MatMulNBits block size for legacy shrink_mt.py")
+    parser.add_argument("--legacy-q4", action="store_true", help="Also build legacy 28.39 MB models/itm_gu_en_q4 bundle")
     parser.add_argument("--force", action="store_true", help="Re-download and re-quantize even if files exist")
     parser.add_argument("--clean-source", action="store_true", help="Remove intermediate 60 MB models/itm/ after shrinking")
     parser.add_argument("--verify-only", action="store_true", help="Verify local model bundle without downloading")
@@ -168,7 +198,7 @@ def main() -> int:
         return verify_models(args.models_dir)
 
     download_shruti(args.models_dir, force=args.force)
-    build_shrunk_mt(args.models_dir, block_size=args.block_size, force=args.force)
+    build_shrunk_mt(args.models_dir, block_size=args.block_size, legacy_q4=args.legacy_q4, force=args.force)
 
     if args.clean_source:
         itm_dir = args.models_dir / "itm"

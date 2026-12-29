@@ -1,0 +1,126 @@
+{
+  "audit_date": "2026-12-29",
+  "policy": "Prefer MIT, Apache-2.0, and CC0-1.0; allow CC-BY-4.0 only when clearly attributed; reject Non-Commercial (NC), ShareAlike (SA), or datasets whose underlying task instances have Unknown/unverified upstream licenses.",
+  "models": [
+    {
+      "id": "udgamlabs/Paar-en-gu",
+      "direction": "en->gu",
+      "params": "17.3M",
+      "size_int8_mb": 17.7,
+      "size_with_vocab_mb": 19.7,
+      "size_onnx_quant_mb": 27.9,
+      "license": "Apache-2.0",
+      "upstream_provenance": "Distilled from ai4bharat/indictrans2-en-indic-dist-200M (MIT) on ai4bharat/IndicCorpV2 (CC0-1.0). Verified explicit LICENSE (Apache-2.0, 11,357 B) + NOTICE (727 B).",
+      "status": "APPROVED_TEACHER",
+      "notes": "Unidirectional En->Gu only (no Paar-gu-en exists). Used as live En->Gu conversational teacher & benchmark comparator."
+    },
+    {
+      "id": "hari31416/indictrans2-indic-en-dist-200M-ONNX-int8",
+      "direction": "gu->en (22 Indic->En)",
+      "params": "200M",
+      "size_int8_mb": 235.0,
+      "license": "MIT",
+      "upstream_provenance": "INT8 ONNX export of ai4bharat/indictrans2-indic-en-dist-200M (MIT License).",
+      "status": "APPROVED_TEACHER",
+      "notes": "Used offline in teacher/distill_eval.py to score, critique, and distill idiomatic Gu->En translations into our tiny <100 KiB taste layer."
+    },
+    {
+      "id": "udgamlabs/shruti-gujarati",
+      "direction": "gu/en audio -> text (STT)",
+      "params": "shruti-4bit-QAT",
+      "size_int4_mb": 29.74,
+      "license": "Apache-2.0",
+      "upstream_provenance": "Udgam Labs Shruti Gujarati STT model card & Apache-2.0 license.",
+      "status": "APPROVED_RUNTIME_STT"
+    },
+    {
+      "id": "sulabhkatiyar/indic-translate-mini",
+      "direction": "gu<->en (bidirectional, 22 directions)",
+      "params": "48.8M (shrunk to 22.65 MB ultra_smol Q4 pruned Gu<->En)",
+      "license": "Apache-2.0 (inference code) / upstream-data-licences (weights)",
+      "upstream_provenance": "Trained from scratch on BPCC (CC0 packaging, BPCC-H-Daily/Seed CC-BY-4.0), Pralekha (CC-BY-4.0), Shiksha (CC-BY-4.0), Tatoeba (CC-BY-2.0-FR), OPUS.",
+      "status": "BASELINE_STUDENT_RUNTIME"
+    },
+    {
+      "id": "facebook/nllb-200-distilled-600M",
+      "direction": "gu<->en",
+      "license": "CC-BY-NC-4.0",
+      "status": "REJECTED",
+      "reason": "Non-Commercial (CC-BY-NC-4.0) restriction."
+    }
+  ],
+  "datasets": [
+    {
+      "id": "google/IndicGenBench_xorqa_in",
+      "subset": "xorqa_gu_train.json (train) / xorqa_gu_dev.json (held-out eval)",
+      "license": "MIT",
+      "gated": false,
+      "upstream_provenance": "First-party Google Research IndicGenBench cross-lingual Gujarati<->English QA benchmark (MIT License).",
+      "status": "APPROVED",
+      "usage": "Strictly disjoint train (40 pairs from xorqa_gu_train.json) & held-out eval (50 pairs from xorqa_gu_dev.json) parallel Gujarati<->English natural question pairs."
+    },
+    {
+      "id": "jay2219/Gujlish-Reasoning-Eval",
+      "subset": "data/raw/benchmark_v1.json",
+      "license": "MIT",
+      "gated": false,
+      "upstream_provenance": "First-party repo with explicit MIT LICENSE file (1,070 bytes, Copyright 2026 Jay Prajapati). Parallel English <-> Romanized Gujlish prompts.",
+      "status": "APPROVED",
+      "usage": "Conversational code-switched / Romanized Gujlish grounding (10 pairs)."
+    },
+    {
+      "id": "mteb/IN22-Conv",
+      "subset": "test (guj_Gujr <-> eng_Latn)",
+      "license": "CC-BY-4.0",
+      "gated": false,
+      "upstream_provenance": "Official MTEB mirror of AI4Bharat IN22-Conv expert-authored everyday Indian conversation benchmark (CC-BY-4.0, attribution: AI4Bharat / Gala et al. 2023 IndicTrans2).",
+      "status": "APPROVED_WITH_ATTRIBUTION",
+      "usage": "Disjoint conversational distillation slice (70 turns from offsets 0..160) & strictly disjoint held-out conversational eval slice (50 turns from offsets 600..760)."
+    },
+    {
+      "id": "ai4bharat/IndicCMix",
+      "subset": "gu.parquet",
+      "license": "MIT",
+      "gated": true,
+      "upstream_provenance": "First-party AI4Bharat code-mixed conversational dataset (MIT).",
+      "status": "AUDITED_GATED_NOT_BUNDLED",
+      "reason": "MIT-licensed, but HF repo is gated (HTTP 401 without user HF_TOKEN); excluded from unauthenticated build so reproduction requires zero credentials."
+    },
+    {
+      "id": "Lots-of-LoRAs/task439_eng_guj_parallel_corpus_gu_en_translation",
+      "license": "Apache-2.0 (task wrapper only); Instance License = Unknown",
+      "status": "REJECTED",
+      "reason": "allenai/natural-instructions licenses task metadata/templates under Apache-2.0, but task439's underlying 'Instance License' is 'Unknown' (upstream shahparth123/eng_guj_parallel_corpus has no LICENSE file). Excluded."
+    },
+    {
+      "id": "ai4bharat/samanantar",
+      "license": "CC-BY-NC-4.0",
+      "status": "REJECTED",
+      "reason": "Non-Commercial (CC-BY-NC-4.0) restriction."
+    },
+    {
+      "id": "openlanguagedata/flores_plus",
+      "license": "CC-BY-SA-4.0",
+      "status": "REJECTED",
+      "reason": "ShareAlike (CC-BY-SA-4.0) copyleft restriction avoided for distillation artifacts."
+    },
+    {
+      "id": "aloobun/indic-parallel-sentences-talks",
+      "license": "Tagged Apache-2.0, upstream TED Talks CC-BY-NC-ND",
+      "status": "REJECTED",
+      "reason": "Row inspection ('Thank you so much, Chris... Air Force Two for eight years') revealed TED Talks transcripts subject to TED CC-BY-NC-ND upstream terms."
+    },
+    {
+      "id": "Hemanth-thunder/english-to-gujarati-mt",
+      "license": "Tagged MIT (unverified)",
+      "status": "REJECTED",
+      "reason": "3,067,790 rows with empty README matches Samanantar en-gu size (~3.05M, CC-BY-NC-4.0); rejected due to unverified upstream provenance."
+    },
+    {
+      "id": "GenVRadmin/Samvaad_Eng_Guj_Translation",
+      "license": "Tagged MIT (unverified)",
+      "status": "REJECTED",
+      "reason": "21-byte README with no upstream source documentation; rejected due to unverified upstream provenance."
+    }
+  ]
+}

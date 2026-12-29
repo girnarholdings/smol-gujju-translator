@@ -1,0 +1,2093 @@
+{
+  "summary": {
+    "timestamp_utc": "2026-12-29T21:47:50Z",
+    "footprint": {
+      "active_model_plus_tts_bytes": 58199229,
+      "active_model_plus_tts_mb": 55.503,
+      "stt_path": "models/shruti/shruti-gujarati.cact",
+      "stt_bytes": 29742045,
+      "mt_dir": "models/itm_gu_en_q4",
+      "mt_bytes": 28388956,
+      "mt_files": {
+        "models/itm_gu_en_q4/config.json": 297,
+        "models/itm_gu_en_q4/decoder_side0.onnx": 3958070,
+        "models/itm_gu_en_q4/decoder_side1.onnx": 3958070,
+        "models/itm_gu_en_q4/encoder.onnx": 19091617,
+        "models/itm_gu_en_q4/spm.model": 365998,
+        "models/itm_gu_en_q4/vocab_gu_en.npz": 1014904
+      },
+      "tts_bytes": 68228,
+      "tts_files": {
+        "tts_engines/en_tts.py": 26671,
+        "tts_engines/gu_female.py": 20780,
+        "tts_engines/gu_male.py": 20777
+      },
+      "core_code_bytes": 14114,
+      "core_code_files": {
+        "smol_translator.py": 5710,
+        "translator_mt.py": 8404
+      },
+      "teacher_runtime_bytes": 0,
+      "teacher_runtime_files": {},
+      "demo_audio_bytes": 1408760,
+      "demo_audio_count": 10,
+      "demo_audio_avg_bytes": 140876,
+      "blood_bytes": 691,
+      "blood_files": {
+        "blood/.gitattributes": 19,
+        "blood/.gitignore": 64,
+        "blood/AGENTS.md": 251,
+        "blood/main.blood": 264,
+        "blood/package.blood": 93
+      },
+      "reported_footprint": {
+        "stt_bytes": 29742045,
+        "mt_bytes": 28388956,
+        "tts_bytes": 68228,
+        "total_bytes": 58199229
+      }
+    },
+    "cold_load": {
+      "import_ms": 163.8,
+      "init_ms": 369.4,
+      "cold_total_ms": 533.2,
+      "translator_load_ms": {
+        "stt_ms": 145,
+        "mt_ms": 224,
+        "total_ms": 369
+      },
+      "mem_before": {
+        "VmHWM": 9.4,
+        "VmRSS": 9.4,
+        "ru_maxrss_mb": 64.23
+      },
+      "mem_after_load": {
+        "VmHWM": 180.12,
+        "VmRSS": 180.12,
+        "ru_maxrss_mb": 179.81
+      }
+    },
+    "inproc_load_ms": {
+      "wall_ms": 242.3,
+      "stt_ms": 116,
+      "mt_ms": 127,
+      "total_ms": 242
+    },
+    "memory_mb": {
+      "before_load_rss_mb": 65.19,
+      "after_load_rss_mb": 185.13,
+      "end_rss_mb": 218.17,
+      "peak_rss_stress_mb": 218.17,
+      "cold_load_peak_rss_mb": 180.12
+    },
+    "latency_ms": {
+      "n_s2s_runs": 41,
+      "stt": {
+        "mean": 418.5,
+        "p50": 206.0,
+        "p95": 1399.0,
+        "min": 67.0,
+        "max": 5223.0
+      },
+      "mt": {
+        "mean": 291.6,
+        "p50": 261.0,
+        "p95": 465.0,
+        "min": 101.0,
+        "max": 991.0
+      },
+      "tts": {
+        "mean": 1182.5,
+        "p50": 1204.0,
+        "p95": 1738.0,
+        "min": 275.0,
+        "max": 4740.0
+      },
+      "total": {
+        "mean": 1892.5,
+        "p50": 1662.0,
+        "p95": 3088.0,
+        "min": 580.0,
+        "max": 10954.0
+      },
+      "rtf": {
+        "mean": 0.3,
+        "p50": 0.4,
+        "p95": 0.5,
+        "min": 0.1,
+        "max": 0.9
+      }
+    },
+    "quality": {
+      "studio_gu2en_n": 12,
+      "studio_stt_mean_cer": 0.0867,
+      "studio_stt_mean_wer": 0.2535,
+      "studio_female_mean_cer": 0.0938,
+      "studio_male_mean_cer": 0.0797,
+      "studio_s2s_concept_recall": 0.612,
+      "studio_direct_mt_concept_recall": 0.578,
+      "colloquial_gu2en_n": 8,
+      "colloquial_direct_mt_concept_recall": 0.719,
+      "colloquial_s2s_concept_recall": 0.458,
+      "colloquial_idiom_traps_hit": 5,
+      "en2gu_n_sentences": 10,
+      "en2gu_n_tts_runs": 20,
+      "en2gu_en_stt_mean_wer": 0.1952,
+      "en2gu_direct_mt_concept_recall": 0.842,
+      "en2gu_s2s_concept_recall": 0.627,
+      "en2gu_idiom_traps_hit": 6,
+      "en2gu_female_valid_wavs": 10,
+      "en2gu_male_valid_wavs": 10,
+      "en2gu_female_roundtrip_mean_cer": 0.1166,
+      "en2gu_male_roundtrip_mean_cer": 0.0852,
+      "edge_cases_n": 19,
+      "edge_cases_clean_n": 12,
+      "total_flagged_cases": 24
+    },
+    "teacher_mode": {
+      "available": false
+    }
+  },
+  "suite1_gu2en_studio": [
+    {
+      "id": "gu_studio_f1_monsoon",
+      "gender": "female",
+      "category": "poetic_nature",
+      "shard_ref": "train-00007.parquet[1]",
+      "input_audio_sec": 7.3,
+      "ref_text": "ચોમાસું અવશ્ય આવશે, અને, એકાદ વૃક્ષ, ઊછરી જશે.",
+      "stt_transcript": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછરી જશે",
+      "detected_src": "gu",
+      "stt_cer": 0.0476,
+      "stt_wer": 0.25,
+      "s2s_translation": "The monsoon will definitely come and one tree will grow.",
+      "direct_mt_translation": "The monsoon will definitely come, and a tree will rise.",
+      "direct_mt_ms": 389.1,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 190,
+        "mt": 162,
+        "tts": 731,
+        "total": 1083
+      },
+      "rtf": 0.148,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 3.44,
+        "rms_dbfs": -16.6,
+        "peak": 0.748,
+        "clip_frac": 0.0,
+        "bytes": 110124,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "gu_studio_f2_rotlo_question",
+      "gender": "female",
+      "category": "conversational_question_food",
+      "shard_ref": "train-00007.parquet[8]",
+      "input_audio_sec": 9.23,
+      "ref_text": "એક સ્ત્રીએ, બારણું ખોલ્યું, તમારી પાસે, બટકો રોટલો હોય, તો મને આપશો?.",
+      "stt_transcript": "એક સ્ત્રીએ બારનું ખોલ્યું તમારી પાસે બટકો રોટલો હોય તો મને આપશો",
+      "detected_src": "gu",
+      "stt_cer": 0.0159,
+      "stt_wer": 0.0833,
+      "s2s_translation": "a woman opened a bar and give me if you have potato rottle",
+      "direct_mt_translation": "A woman opened the door, can you give me if you have a porridge?",
+      "direct_mt_ms": 323.3,
+      "s2s_concept_recall": 0.6,
+      "direct_mt_concept_recall": 0.8,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 287,
+        "mt": 241,
+        "tts": 936,
+        "total": 1464
+      },
+      "rtf": 0.159,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 3.79,
+        "rms_dbfs": -16.7,
+        "peak": 0.792,
+        "clip_frac": 0.0,
+        "bytes": 121324,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "gu_studio_f3_streetfood",
+      "gender": "female",
+      "category": "gujarati_food_loanwords",
+      "shard_ref": "train-00007.parquet[12]",
+      "input_audio_sec": 10.48,
+      "ref_text": "ખાસ કરીને, દાબેલી, વડાપાંઉ, પફ, સેન્ડવીચને, અમે, પ્રાયોરીટી, આપીએ છીએ.",
+      "stt_transcript": "ખાસ કરીને દાબેલી વડાપાઉં પફ sandwich ને અમે priority આપીએ છીએ",
+      "detected_src": "gu",
+      "stt_cer": 0.3387,
+      "stt_wer": 0.4,
+      "s2s_translation": "We specifically give puff sandwich priority to Dabelli pouch sandwich.",
+      "direct_mt_translation": "In particular, Dabelli, Vadapanu, Puff, Sandweech, we give the priority.",
+      "direct_mt_ms": 682.6,
+      "s2s_concept_recall": 0.4,
+      "direct_mt_concept_recall": 0.4,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 294,
+        "mt": 299,
+        "tts": 1227,
+        "total": 1820
+      },
+      "rtf": 0.174,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 5.38,
+        "rms_dbfs": -17.6,
+        "peak": 0.805,
+        "clip_frac": 0.0,
+        "bytes": 172204,
+        "issues": []
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.40;missing=especially/particularly,dabeli,vadapav/vada)",
+        "HIGH_STT_CER(0.34)"
+      ]
+    },
+    {
+      "id": "gu_studio_f4_cutthroat_idiom",
+      "gender": "female",
+      "category": "idiom_economy",
+      "shard_ref": "train-00007.parquet[30]",
+      "input_audio_sec": 11.2,
+      "ref_text": "તે માટેની, ગળાકાપ હરીફાઈ, વગેરેએ, આખી અર્થવ્યવસ્થામાં, આમૂલ પરિવર્તન, આણ્યું છે.",
+      "stt_transcript": "તે માટેની ગળાકાપ હરીફાઈ વગેરેએ આખી અર્થ વ્યવસ્થામાં આમૂલ પરિવર્તન આણ્યું છે",
+      "detected_src": "gu",
+      "stt_cer": 0.0135,
+      "stt_wer": 0.1818,
+      "s2s_translation": "The cloudback competition for it, etc. have caused radical changes to the entire economy.",
+      "direct_mt_translation": "For that, the cloudback competition, etc., has led to a radical change in the entire economy.",
+      "direct_mt_ms": 407.1,
+      "s2s_concept_recall": 0.8,
+      "direct_mt_concept_recall": 0.8,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 1399,
+        "mt": 396,
+        "tts": 1294,
+        "total": 3088
+      },
+      "rtf": 0.276,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 6.38,
+        "rms_dbfs": -18.2,
+        "peak": 0.902,
+        "clip_frac": 0.0,
+        "bytes": 204204,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "gu_studio_f5_rupees_fee",
+      "gender": "female",
+      "category": "numbers_currency",
+      "shard_ref": "train-00007.parquet[42]",
+      "input_audio_sec": 11.09,
+      "ref_text": "દર્દીને જોવા જવાની, મારી ફી, પચ્ચીસ રૂપિયા છે, અને, એની પાસે તો, પાંચ જ રૂપિયા છે.",
+      "stt_transcript": "દર્દીની જોવા જવાની મારી fee પચીસ રૂપિયા છે અને એની પાસે તો પાંચ જ રૂપિયા છે",
+      "detected_src": "gu",
+      "stt_cer": 0.0789,
+      "stt_wer": 0.1875,
+      "s2s_translation": "My fee to visit the patient has twenty five rupees and has only five rupees.",
+      "direct_mt_translation": "I have the fees to visit the patient, I have five rupees, and, to go to the patient, I have five rupees.",
+      "direct_mt_ms": 205.8,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 0.8,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 313,
+        "mt": 252,
+        "tts": 1070,
+        "total": 1635
+      },
+      "rtf": 0.147,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 5.11,
+        "rms_dbfs": -17.5,
+        "peak": 0.913,
+        "clip_frac": 0.0,
+        "bytes": 163564,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "gu_studio_f6_colloquial_hut",
+      "gender": "female",
+      "category": "colloquial_vocabulary",
+      "shard_ref": "train-00008.parquet[29]",
+      "input_audio_sec": 8.07,
+      "ref_text": "એનું ખોરડું, ખૂબ જૂનું પુરાણું, અને, ખખડધજ હતું.",
+      "stt_transcript": "એનું ખોરણું ખૂબ જૂનું પુરાણું અને ખખડદ જ હતું",
+      "detected_src": "gu",
+      "stt_cer": 0.0682,
+      "stt_wer": 0.375,
+      "s2s_translation": "Its chronicle was a very old myth and kakharad.",
+      "direct_mt_translation": "It had a dwarf, a very old Purana, and a kakharadaj.",
+      "direct_mt_ms": 162.2,
+      "s2s_concept_recall": 0.333,
+      "direct_mt_concept_recall": 0.333,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 254,
+        "mt": 271,
+        "tts": 703,
+        "total": 1228
+      },
+      "rtf": 0.152,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 3.49,
+        "rms_dbfs": -17.6,
+        "peak": 0.853,
+        "clip_frac": 0.0,
+        "bytes": 111724,
+        "issues": []
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=hut/shack,dilapidated/rickety)"
+      ]
+    },
+    {
+      "id": "gu_studio_m1_panchiko",
+      "gender": "male",
+      "category": "narrative_game",
+      "shard_ref": "train-00019.parquet[0]",
+      "input_audio_sec": 11.56,
+      "ref_text": "અને એક સફેદ પાંચીકો મૂકીશ, પછી સવિતાએ તેમાંથી એક પાંચીકો બહાર કાઢવાનો રહેશે.",
+      "stt_transcript": "અને એક સફેદ પાચીકો મૂકીશ પછી સવિતાએ તેમાંથી એક પાચીકો બહાર કાઢવાનો રહેશે",
+      "detected_src": "gu",
+      "stt_cer": 0.027,
+      "stt_wer": 0.1538,
+      "s2s_translation": "and put a white digestive, then Savita will have to take out one of them.",
+      "direct_mt_translation": "And I'll put a white pony, then Savita has to take one of them out.",
+      "direct_mt_ms": 297.2,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 0.667,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 333,
+        "mt": 385,
+        "tts": 987,
+        "total": 1704
+      },
+      "rtf": 0.147,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 4.71,
+        "rms_dbfs": -17.7,
+        "peak": 0.879,
+        "clip_frac": 0.0,
+        "bytes": 150604,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "gu_studio_m2_ashamed_legs",
+      "gender": "male",
+      "category": "first_person_emotion",
+      "shard_ref": "train-00019.parquet[4]",
+      "input_audio_sec": 7.22,
+      "ref_text": "પરંતુ આ લાંબા કદરૂપા પગથી તો હું લજવાઈ જાઊં છું.",
+      "stt_transcript": "પરંતુ આ લાંબા કદ રૂપા પગથી તો હું લજવાય જાઉં છું",
+      "detected_src": "gu",
+      "stt_cer": 0.0638,
+      "stt_wer": 0.4,
+      "s2s_translation": "But this long size of silver is silver, I'm leaving.",
+      "direct_mt_translation": "But I am shaken by these long sleeves.",
+      "direct_mt_ms": 221.7,
+      "s2s_concept_recall": 0.25,
+      "direct_mt_concept_recall": 0.25,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 247,
+        "mt": 196,
+        "tts": 850,
+        "total": 1293
+      },
+      "rtf": 0.179,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 3.82,
+        "rms_dbfs": -17.2,
+        "peak": 0.851,
+        "clip_frac": 0.0,
+        "bytes": 122284,
+        "issues": []
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.25;missing=ugly,leg/legs,ashamed/embarrassed)"
+      ]
+    },
+    {
+      "id": "gu_studio_m3_vile_modhe_idiom",
+      "gender": "male",
+      "category": "idiom_vile_modhe",
+      "shard_ref": "train-00019.parquet[17]",
+      "input_audio_sec": 9.23,
+      "ref_text": "એણે ગુસ્સે થઈ ખૂબ ધમપછાડા કર્યા, છેવટે વીલે મોઢે પાછો ફર્યો.",
+      "stt_transcript": "એણે ગુસ્સે થઈ ખૂબ ધમ પછાડા કર્યા છેવટે વિલે મોઢે પાછો ફર્યો",
+      "detected_src": "gu",
+      "stt_cer": 0.0345,
+      "stt_wer": 0.2727,
+      "s2s_translation": "He angrily retreated to Ville's mouth",
+      "direct_mt_translation": "He made a lot of embarrassment, eventually returned to Vile's mouth.",
+      "direct_mt_ms": 349.6,
+      "s2s_concept_recall": 0.0,
+      "direct_mt_concept_recall": 0.5,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 305,
+        "mt": 363,
+        "tts": 489,
+        "total": 1157
+      },
+      "rtf": 0.125,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 2.71,
+        "rms_dbfs": -16.3,
+        "peak": 0.819,
+        "clip_frac": 0.0,
+        "bytes": 86604,
+        "issues": []
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.00;missing=angry/furious,finally/eventually,disappointed/crestfallen)"
+      ]
+    },
+    {
+      "id": "gu_studio_m4_facebook_amasta",
+      "gender": "male",
+      "category": "colloquial_codeswitch",
+      "shard_ref": "train-00019.parquet[25]",
+      "input_audio_sec": 9.13,
+      "ref_text": "ગયા અઠવાડિયે મારા ફેસબુક પેજ પર, મેં અમસ્તા જ એક સર્વે કરાવ્યો હતો.",
+      "stt_transcript": "ગયા અઠવાડિયે મારા facebook page પર મેં અમસ્તાજ એક survey કરાવ્યો હતો",
+      "detected_src": "gu",
+      "stt_cer": 0.2923,
+      "stt_wer": 0.3846,
+      "s2s_translation": "i made an amstage survey on my facebook page last week",
+      "direct_mt_translation": "Last week on my Facebook page, I had an amazing survey.",
+      "direct_mt_ms": 162.3,
+      "s2s_concept_recall": 0.8,
+      "direct_mt_concept_recall": 0.8,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 320,
+        "mt": 367,
+        "tts": 994,
+        "total": 1681
+      },
+      "rtf": 0.184,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 4.25,
+        "rms_dbfs": -16.5,
+        "peak": 0.963,
+        "clip_frac": 0.0,
+        "bytes": 136204,
+        "issues": []
+      },
+      "issues": [
+        "HIGH_STT_CER(0.29)"
+      ]
+    },
+    {
+      "id": "gu_studio_m5_47_rupees",
+      "gender": "male",
+      "category": "hard_gujarati_number",
+      "shard_ref": "train-00019.parquet[28]",
+      "input_audio_sec": 4.74,
+      "ref_text": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા.",
+      "stt_transcript": "સુડતાળીસ રૂપિયા ભરવાડને આપી દીધા",
+      "detected_src": "gu",
+      "stt_cer": 0.0312,
+      "stt_wer": 0.2,
+      "s2s_translation": "paid for one and a half rupees to harwarad",
+      "direct_mt_translation": "Sudtalish gave the monkey to the monkey.",
+      "direct_mt_ms": 255.4,
+      "s2s_concept_recall": 0.333,
+      "direct_mt_concept_recall": 0.0,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 234,
+        "mt": 280,
+        "tts": 716,
+        "total": 1230
+      },
+      "rtf": 0.259,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 3.16,
+        "rms_dbfs": -17.0,
+        "peak": 0.826,
+        "clip_frac": 0.0,
+        "bytes": 101164,
+        "issues": []
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=47/forty-seven,shepherd/herdsman)"
+      ]
+    },
+    {
+      "id": "gu_studio_m6_brazil_water_q",
+      "gender": "male",
+      "category": "question_colloquial_spelling",
+      "shard_ref": "train-00020.parquet[16]",
+      "input_audio_sec": 9.93,
+      "ref_text": "સવાલ એ છે કે, ભૂમિગત પાણીનો આ ખજાનો, બ્રાઝીલના લોકોની પ્હોંચ બહારનો છે ?.",
+      "stt_transcript": "સવાલ એ છે કે ભૂમિગત પાણીનો આ ખજાનો બ્રાઝિલના લોકોની પહોંચ બહારનો છે",
+      "detected_src": "gu",
+      "stt_cer": 0.0294,
+      "stt_wer": 0.1538,
+      "s2s_translation": "The question is that this treasure of underground water is outside the people of Brazil.",
+      "direct_mt_translation": "The question is that these treasures of underground water are outside the people of Brazil?",
+      "direct_mt_ms": 231.7,
+      "s2s_concept_recall": 0.833,
+      "direct_mt_concept_recall": 0.833,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 331,
+        "mt": 465,
+        "tts": 1211,
+        "total": 2007
+      },
+      "rtf": 0.202,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 5.24,
+        "rms_dbfs": -18.0,
+        "peak": 0.817,
+        "clip_frac": 0.0,
+        "bytes": 167724,
+        "issues": []
+      },
+      "issues": []
+    }
+  ],
+  "suite2_gu2en_colloquial": [
+    {
+      "id": "colloq_1_kem_cho_mota_bhai",
+      "note": "Required colloquial greeting ('કેમ છો' = How are you, NOT Why are you)",
+      "input_audio_sec": 2.08,
+      "ref_text": "કેમ છો મોટા ભાઈ",
+      "stt_transcript": "કેમ છો મોટા ભાઈ",
+      "stt_cer": 0.0,
+      "stt_wer": 0.0,
+      "s2s_translation": "Why are you older brother?",
+      "direct_mt_translation": "Why are you older brother?",
+      "direct_mt_ms": 121.1,
+      "s2s_concept_recall": 0.5,
+      "direct_mt_concept_recall": 0.5,
+      "triggered_traps": [
+        "why are you"
+      ],
+      "timing_ms": {
+        "stt": 160,
+        "mt": 101,
+        "tts": 359,
+        "total": 620
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 1.84,
+        "rms_dbfs": -16.7,
+        "peak": 0.898,
+        "clip_frac": 0.0,
+        "bytes": 59084,
+        "issues": []
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:why are you",
+        "LITERAL_IDIOM_TRAP:why are you"
+      ]
+    },
+    {
+      "id": "colloq_2_chai_ganthiya",
+      "note": "Required food phrase ('ગાંઠિયા' = Gujarati savory snack ganthiya, NOT tumors/tubers)",
+      "input_audio_sec": 4.16,
+      "ref_text": "ચાલો ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ",
+      "stt_transcript": "ચાલુ દર માગ્રમચા અને ગાંતિયા ખાવા જઈ રે",
+      "stt_cer": 0.25,
+      "stt_wer": 0.8571,
+      "s2s_translation": "Going to eat every magramcha and gantia",
+      "direct_mt_translation": "Let's eat hot tea and tubers.",
+      "direct_mt_ms": 154.3,
+      "s2s_concept_recall": 0.0,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [
+        "tuber",
+        "tubers"
+      ],
+      "timing_ms": {
+        "stt": 104,
+        "mt": 159,
+        "tts": 641,
+        "total": 903
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 2.96,
+        "rms_dbfs": -16.7,
+        "peak": 0.795,
+        "clip_frac": 0.0,
+        "bytes": 94764,
+        "issues": []
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:tuber",
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:tubers",
+        "LOW_CONCEPT_RECALL(0.00;missing=let's/let us,hot/piping hot,tea/chai)"
+      ]
+    },
+    {
+      "id": "colloq_3_sleepy_home",
+      "note": "Required multi-clause sleepy travel question",
+      "input_audio_sec": 4.26,
+      "ref_text": "મને બહુ જ ઊંઘ આવે છે, ઘરે ક્યારે પહોંચીશું?",
+      "stt_transcript": "મને ભરૂચ આવે છે ઘરે ક્યારેય પહોંચીશું",
+      "stt_cer": 0.2439,
+      "stt_wer": 0.4444,
+      "s2s_translation": "i'll ever get home",
+      "direct_mt_translation": "I get a lot of sleep, when will we get home?",
+      "direct_mt_ms": 135.7,
+      "s2s_concept_recall": 0.5,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 217,
+        "mt": 192,
+        "tts": 275,
+        "total": 684
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 1.41,
+        "rms_dbfs": -16.8,
+        "peak": 0.755,
+        "clip_frac": 0.0,
+        "bytes": 45164,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "colloq_4_majama",
+      "note": "Colloquial 'શું ચાલે છે / મજામાં' ('What's going on, all well?')",
+      "input_audio_sec": 3.68,
+      "ref_text": "શું ચાલે છે ભાઈ, બધું મજામાં ને?",
+      "stt_transcript": "શું ચાલે છે ભાઈ બધું મજામાં ને",
+      "stt_cer": 0.0,
+      "stt_wer": 0.0,
+      "s2s_translation": "what's going on in fun, brother everything is fun.",
+      "direct_mt_translation": "What's going on, brother, everything is fun?",
+      "direct_mt_ms": 122.0,
+      "s2s_concept_recall": 0.333,
+      "direct_mt_concept_recall": 0.333,
+      "triggered_traps": [
+        "in fun"
+      ],
+      "timing_ms": {
+        "stt": 67,
+        "mt": 154,
+        "tts": 594,
+        "total": 815
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 3.29,
+        "rms_dbfs": -17.5,
+        "peak": 0.783,
+        "clip_frac": 0.0,
+        "bytes": 105164,
+        "issues": []
+      },
+      "issues": [
+        "DIRECT_MT:LOW_CONCEPT_RECALL(0.33;missing=what's up/what is going on,fine/good)",
+        "LITERAL_IDIOM_TRAP:in fun",
+        "LOW_CONCEPT_RECALL(0.33;missing=what's up/what is going on,fine/good)"
+      ]
+    },
+    {
+      "id": "colloq_5_jalsa_bhajiya",
+      "note": "Idiom 'જલસા પડી ગયા' = had a great time / blast",
+      "input_audio_sec": 4.64,
+      "ref_text": "આજે તો વરસાદમાં ભજીયા ખાઈને જલસા પડી ગયા!",
+      "stt_transcript": "આજે તો વરસાદમાં મજીયા ફાઈને જલસા પડી ગયા",
+      "stt_cer": 0.05,
+      "stt_wer": 0.25,
+      "s2s_translation": "Today, the rains have fallen into a mess.",
+      "direct_mt_translation": "Today, the rains were swept away by eating bhajiya!",
+      "direct_mt_ms": 662.2,
+      "s2s_concept_recall": 0.5,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 146,
+        "mt": 233,
+        "tts": 561,
+        "total": 940
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 2.97,
+        "rms_dbfs": -16.9,
+        "peak": 0.842,
+        "clip_frac": 0.0,
+        "bytes": 95084,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "colloq_6_mathu_na_kha",
+      "note": "Classic idiom 'માથું ના ખા' = don't nag/annoy me (literal trap: eat my head)",
+      "input_audio_sec": 4.32,
+      "ref_text": "મારા કામમાં દખલ ના કર, મારું માથું ના ખા.",
+      "stt_transcript": "મારા કામ માં દખાય ના કર મારું માથું નાખ્યા",
+      "stt_cer": 0.1538,
+      "stt_wer": 0.5556,
+      "s2s_translation": "Don't hurt me in my work",
+      "direct_mt_translation": "Don't interfere with my work, don't eat my head.",
+      "direct_mt_ms": 313.5,
+      "s2s_concept_recall": 0.333,
+      "direct_mt_concept_recall": 0.667,
+      "triggered_traps": [
+        "eat my head"
+      ],
+      "timing_ms": {
+        "stt": 3554,
+        "mt": 185,
+        "tts": 298,
+        "total": 4037
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 1.79,
+        "rms_dbfs": -15.9,
+        "peak": 0.766,
+        "clip_frac": 0.0,
+        "bytes": 57484,
+        "issues": []
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:eat my head",
+        "LOW_CONCEPT_RECALL(0.33;missing=interfere/disturb,nag/bother)"
+      ]
+    },
+    {
+      "id": "colloq_7_jamya_ke_baki",
+      "note": "Everyday hospitality greeting 'Have you eaten yet?'",
+      "input_audio_sec": 2.62,
+      "ref_text": "તમે જમ્યા કે હજુ બાકી છે?",
+      "stt_transcript": "તમે જમ્યા કે હજુ બાકી છે",
+      "stt_cer": 0.0,
+      "stt_wer": 0.0,
+      "s2s_translation": "you've eaten or still left",
+      "direct_mt_translation": "Are you eating or yet yet?",
+      "direct_mt_ms": 150.5,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 70,
+        "mt": 166,
+        "tts": 344,
+        "total": 580
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 1.74,
+        "rms_dbfs": -17.6,
+        "peak": 0.82,
+        "clip_frac": 0.0,
+        "bytes": 55724,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "colloq_8_hosh_udi_gaya",
+      "note": "Idiom 'હોશ ઉડી ગયા' = was shocked / stunned",
+      "input_audio_sec": 5.25,
+      "ref_text": "બજારમાં શાકભાજીના ભાવ સાંભળીને મારા હોશ ઉડી ગયા.",
+      "stt_transcript": "બજારમાં શાકભાજીના માપ સાંભળીને મારા હોશ્મૂડી ગયા",
+      "stt_cer": 0.1064,
+      "stt_wer": 0.375,
+      "s2s_translation": "I went to my mouth listening to the size of vegetables in the market",
+      "direct_mt_translation": "My mind bursting down hearing the prices of vegetables in the market.",
+      "direct_mt_ms": 202.0,
+      "s2s_concept_recall": 0.5,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [],
+      "timing_ms": {
+        "stt": 131,
+        "mt": 277,
+        "tts": 776,
+        "total": 1184
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 4.11,
+        "rms_dbfs": -17.6,
+        "peak": 0.877,
+        "clip_frac": 0.0,
+        "bytes": 131564,
+        "issues": []
+      },
+      "issues": []
+    }
+  ],
+  "suite3_en2gu": [
+    {
+      "id": "en2gu_01_rain_sun",
+      "category": "nature_reference",
+      "input_audio_sec": 3.22,
+      "ref_text": "The rain has stopped and the sun is coming up again.",
+      "en_stt_transcript": "the rain has stopped and the sun is coming up again",
+      "en_stt_cer": 0.0,
+      "en_stt_wer": 0.0,
+      "s2s_translation": "વરસાદ રોકાઈ ગયો છે અને સૂર્ય ફરી ઊઠે છે.",
+      "direct_mt_translation": "વરસાદ રોકાઈ ગયો છે અને સૂર્ય ફરી ઊઠે છે.",
+      "direct_mt_ms": 225.3,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "female": {
+        "timing_ms": {
+          "stt": 200,
+          "mt": 177,
+          "tts": 792,
+          "total": 1169
+        },
+        "audio_sec": 4.13,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 4.13,
+          "rms_dbfs": -21.6,
+          "peak": 0.488,
+          "clip_frac": 0.0,
+          "bytes": 132364,
+          "issues": []
+        },
+        "roundtrip_stt": "વલસાન લોકાઈ ગયો છે અને સૂર્ય ફરી ઉઠે છે",
+        "roundtrip_cer": 0.1026
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 67,
+          "mt": 255,
+          "tts": 877,
+          "total": 1199
+        },
+        "audio_sec": 4.58,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 4.58,
+          "rms_dbfs": -19.2,
+          "peak": 0.949,
+          "clip_frac": 0.0,
+          "bytes": 146604,
+          "issues": []
+        },
+        "roundtrip_stt": "વરસાદ રોકાઈ ગયો છે અને સૂર્ય ફરી ઉઠે છે",
+        "roundtrip_cer": 0.0256
+      },
+      "issues": []
+    },
+    {
+      "id": "en2gu_02_greeting_family",
+      "category": "greeting_question",
+      "input_audio_sec": 3.84,
+      "ref_text": "Good morning! How are you and your family doing today?",
+      "en_stt_transcript": "good morning how are you and your family doing today",
+      "en_stt_cer": 0.0,
+      "en_stt_wer": 0.0,
+      "s2s_translation": "શુભ સવારે આજે તમે અને તમારો પરિવાર કેવી રીતે છે",
+      "direct_mt_translation": "શુભ સવારે! આજે તમે અને તમારો પરિવાર કેવી રીતે છે?",
+      "direct_mt_ms": 289.1,
+      "s2s_concept_recall": 0.75,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [
+        "શુભ સવારે"
+      ],
+      "female": {
+        "timing_ms": {
+          "stt": 196,
+          "mt": 232,
+          "tts": 1149,
+          "total": 1577
+        },
+        "audio_sec": 5.11,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 5.11,
+          "rms_dbfs": -20.4,
+          "peak": 0.579,
+          "clip_frac": 0.0,
+          "bytes": 163564,
+          "issues": []
+        },
+        "roundtrip_stt": "શું સવારે આજે તમે તમારો પરિવાર કેવી રીતે છે",
+        "roundtrip_cer": 0.1064
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 68,
+          "mt": 313,
+          "tts": 1218,
+          "total": 1600
+        },
+        "audio_sec": 5.21,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 5.21,
+          "rms_dbfs": -18.0,
+          "peak": 0.937,
+          "clip_frac": 0.0,
+          "bytes": 166604,
+          "issues": []
+        },
+        "roundtrip_stt": "શું સવારે આજે તમે અને તમારો પરિવાર કેવી રીતે છે",
+        "roundtrip_cer": 0.0213
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:શુભ સવારે",
+        "LITERAL_IDIOM_TRAP:શુભ સવારે"
+      ]
+    },
+    {
+      "id": "en2gu_03_question_station",
+      "category": "travel_question",
+      "input_audio_sec": 4.84,
+      "ref_text": "Where is the railway station, and how much does a ticket to Ahmedabad cost?",
+      "en_stt_transcript": "where is the real way station and how much does it get to atmospheric cost",
+      "en_stt_cer": 0.2329,
+      "en_stt_wer": 0.3571,
+      "s2s_translation": "વાસ્તવિક માર્ગ સ્ટેશન ક્યાં છે અને તે વાતાવરણના ખર્ચમાં કેટલું મળે છે",
+      "direct_mt_translation": "રેલવે સ્ટેશન ક્યાં છે અને અમદાવાદની ટિકિટની કિંમત કેટલી છે?",
+      "direct_mt_ms": 366.5,
+      "s2s_concept_recall": 0.6,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "female": {
+        "timing_ms": {
+          "stt": 209,
+          "mt": 359,
+          "tts": 1612,
+          "total": 2180
+        },
+        "audio_sec": 6.57,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 6.57,
+          "rms_dbfs": -21.3,
+          "peak": 0.605,
+          "clip_frac": 0.0,
+          "bytes": 210284,
+          "issues": []
+        },
+        "roundtrip_stt": "વાસ્તવિક માર્ગ સ્ટેશન ત્યાં છે અને તે વાતાવરણના ખર્ચમાં કેટલું મળે છે",
+        "roundtrip_cer": 0.0145
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 113,
+          "mt": 258,
+          "tts": 1668,
+          "total": 2038
+        },
+        "audio_sec": 7.08,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 7.08,
+          "rms_dbfs": -19.0,
+          "peak": 0.916,
+          "clip_frac": 0.0,
+          "bytes": 226444,
+          "issues": []
+        },
+        "roundtrip_stt": "વાસ્તવિક માર્ગ સ્ટેશન ગયા છે અને તે વાતાવરણના ખર્ચમાં કેટલું મળે છે",
+        "roundtrip_cer": 0.0435
+      },
+      "issues": [
+        "EN_TTS_TO_STT_DRIFT(WER=0.36:'where is the real way station and how much does it get to atmospheric cost')"
+      ]
+    },
+    {
+      "id": "en2gu_04_food_masala_tea",
+      "category": "food_hospitality",
+      "input_audio_sec": 4.02,
+      "ref_text": "We would love to drink hot tea and eat fresh snacks for breakfast.",
+      "en_stt_transcript": "we would love to drink coffee and be fresh snacks for greek past",
+      "en_stt_cer": 0.1846,
+      "en_stt_wer": 0.3846,
+      "s2s_translation": "અમે કોફી પીવા અને ગ્રીકના ભૂતકાળ માટે તાજા સ્નેક્સ બનવું પસંદ કરીશું.",
+      "direct_mt_translation": "અમે ગરમ ચા પીવા અને નાસ્તા માટે તાજા નાસ્તા ખાવાનું પસંદ કરીશું.",
+      "direct_mt_ms": 241.8,
+      "s2s_concept_recall": 0.0,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "female": {
+        "timing_ms": {
+          "stt": 206,
+          "mt": 423,
+          "tts": 1464,
+          "total": 2093
+        },
+        "audio_sec": 6.66,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 6.66,
+          "rms_dbfs": -21.3,
+          "peak": 0.627,
+          "clip_frac": 0.0,
+          "bytes": 213004,
+          "issues": []
+        },
+        "roundtrip_stt": "અમે coffee પીવા અને ગ્રીકના મૂતકાળ માટે તાજા snakes બનવું પસંદ કરીશું",
+        "roundtrip_cer": 0.2059
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 81,
+          "mt": 370,
+          "tts": 1563,
+          "total": 2014
+        },
+        "audio_sec": 7.01,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 7.01,
+          "rms_dbfs": -18.5,
+          "peak": 0.859,
+          "clip_frac": 0.0,
+          "bytes": 224524,
+          "issues": []
+        },
+        "roundtrip_stt": "અમે coffee પીવા અને ગ્રીકના વૂપકાર્ડ માટે તાજા snakes બનવું પસંદ કરીશું",
+        "roundtrip_cer": 0.2647
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.00;missing=ગરમ,ચા,નાસ્તો/નાસ્તા)",
+        "EN_TTS_TO_STT_DRIFT(WER=0.38:'we would love to drink coffee and be fresh snacks for greek past')"
+      ]
+    },
+    {
+      "id": "en2gu_05_travel_delayed",
+      "category": "travel_time",
+      "input_audio_sec": 4.41,
+      "ref_text": "Our train is delayed by two hours, so we will reach home late tonight.",
+      "en_stt_transcript": "our train is dilated by two hours so we will reach home late to night",
+      "en_stt_cer": 0.0441,
+      "en_stt_wer": 0.2143,
+      "s2s_translation": "અમારી ટ્રેન બે કલાક સુધી ફેલાય છે જેથી આપણે મોડી રાત્રે ઘરે પહોંચી જઈશું.",
+      "direct_mt_translation": "અમારી ટ્રેનમાં બે કલાક વિલંબ થઈ જાય છે, તેથી આપણે મોડી રાત્રે મોડી રાત્રે ઘરે પહોંચી જઈશું.",
+      "direct_mt_ms": 408.8,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "female": {
+        "timing_ms": {
+          "stt": 215,
+          "mt": 184,
+          "tts": 1588,
+          "total": 1986
+        },
+        "audio_sec": 7.08,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 7.08,
+          "rms_dbfs": -20.9,
+          "peak": 0.536,
+          "clip_frac": 0.0,
+          "bytes": 226604,
+          "issues": []
+        },
+        "roundtrip_stt": "અમારી trainway કલાક સુધી ફેલાય છે જેથી આપણે મોડી રાત્રે ઘરે પહોંચે જઈશું",
+        "roundtrip_cer": 0.125
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 88,
+          "mt": 238,
+          "tts": 1732,
+          "total": 2059
+        },
+        "audio_sec": 7.67,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 7.67,
+          "rms_dbfs": -18.3,
+          "peak": 0.833,
+          "clip_frac": 0.0,
+          "bytes": 245484,
+          "issues": []
+        },
+        "roundtrip_stt": "તમારી train બે કલાક સુધી ફ્રેલાય છે જેથી આપણે મોડી રાત્રે ઘરે પહોંચી જઈશું",
+        "roundtrip_cer": 0.1111
+      },
+      "issues": []
+    },
+    {
+      "id": "en2gu_06_idiom_raining_cats_dogs",
+      "category": "idiom_weather",
+      "input_audio_sec": 4.11,
+      "ref_text": "It is raining cats and dogs outside, please take an umbrella.",
+      "en_stt_transcript": "it is raining cat and dogs outside please take an umbrella",
+      "en_stt_cer": 0.0169,
+      "en_stt_wer": 0.0909,
+      "s2s_translation": "તે વરસાદી બિલાડી અને બહારના કૂતરાઓ છે કૃપયા એક છત્ર લઈ લો",
+      "direct_mt_translation": "તે બહાર વરસાદી બિલાડીઓ અને કૂતરાઓ છે, કૃપયા એક છત્ર લઈ લો.",
+      "direct_mt_ms": 328.9,
+      "s2s_concept_recall": 0.667,
+      "direct_mt_concept_recall": 0.667,
+      "triggered_traps": [
+        "કૂતરા",
+        "બિલાડી",
+        "બિલાડીઓ"
+      ],
+      "female": {
+        "timing_ms": {
+          "stt": 207,
+          "mt": 227,
+          "tts": 1204,
+          "total": 1639
+        },
+        "audio_sec": 5.82,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 5.82,
+          "rms_dbfs": -21.1,
+          "peak": 0.49,
+          "clip_frac": 0.0,
+          "bytes": 186124,
+          "issues": []
+        },
+        "roundtrip_stt": "તે વરસાદી મિલાડી અને બહારના કુતરાઓ છે કૃપયા એક ક્ષેત્ર લઇ લો",
+        "roundtrip_cer": 0.1228
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 78,
+          "mt": 261,
+          "tts": 1277,
+          "total": 1615
+        },
+        "audio_sec": 6.33,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 6.33,
+          "rms_dbfs": -18.5,
+          "peak": 0.882,
+          "clip_frac": 0.0,
+          "bytes": 202604,
+          "issues": []
+        },
+        "roundtrip_stt": "તે વરસાદી બિલાડી અને બહારના કુતરાઓ છેક રૂપિયા એક છત્ર લઇ લો",
+        "roundtrip_cer": 0.1053
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:કૂતરા",
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:બિલાડી",
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:બિલાડીઓ",
+        "LITERAL_IDIOM_TRAP:કૂતરા",
+        "LITERAL_IDIOM_TRAP:બિલાડી"
+      ]
+    },
+    {
+      "id": "en2gu_07_idiom_piece_of_cake",
+      "category": "idiom_exam",
+      "input_audio_sec": 4.09,
+      "ref_text": "Don't worry about the exam tomorrow, it will be a piece of cake.",
+      "en_stt_transcript": "jones were very unvaccinated exams from morrow it will be a piece of cake",
+      "en_stt_cer": 0.371,
+      "en_stt_wer": 0.5,
+      "s2s_translation": "જોન્સ મોનાથી ખૂબ જ રસી અપાયેલી પરીક્ષાઓ હતી તે કેકનો ટુકડો હશે.",
+      "direct_mt_translation": "આવતીકાલે પરીક્ષાની ચિંતા ન કરો, તે કેકનો ટુકડો હશે.",
+      "direct_mt_ms": 224.7,
+      "s2s_concept_recall": 0.25,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [
+        "કેકનો ટુકડો"
+      ],
+      "female": {
+        "timing_ms": {
+          "stt": 221,
+          "mt": 230,
+          "tts": 1210,
+          "total": 1662
+        },
+        "audio_sec": 6.12,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 6.12,
+          "rms_dbfs": -21.5,
+          "peak": 0.581,
+          "clip_frac": 0.0,
+          "bytes": 196044,
+          "issues": []
+        },
+        "roundtrip_stt": "jones મોનાથી ખુબજ રસી અપાયેલી પરીક્ષાઓ હતી તે કૈકનો ડૂબલો હશે",
+        "roundtrip_cer": 0.1935
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 95,
+          "mt": 352,
+          "tts": 1500,
+          "total": 1947
+        },
+        "audio_sec": 6.69,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 6.69,
+          "rms_dbfs": -19.2,
+          "peak": 0.759,
+          "clip_frac": 0.0,
+          "bytes": 214124,
+          "issues": []
+        },
+        "roundtrip_stt": "જોન્સમો નાખી ખૂબ જ રસી પાયેલી પરીક્ષાઓ હતી તે તેકનો ટૂંકડો હશે",
+        "roundtrip_cer": 0.1129
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:કેકનો ટુકડો",
+        "LITERAL_IDIOM_TRAP:કેકનો ટુકડો",
+        "LOW_CONCEPT_RECALL(0.25;missing=ચિંતા,આવતીકાલે/કાલે,સહેલ/સરળ)",
+        "EN_TTS_TO_STT_DRIFT(WER=0.50:'jones were very unvaccinated exams from morrow it will be a piece of cake')"
+      ]
+    },
+    {
+      "id": "en2gu_08_idiom_under_weather",
+      "category": "idiom_health",
+      "input_audio_sec": 4.08,
+      "ref_text": "I am feeling under the weather today, so I need to rest at home.",
+      "en_stt_transcript": "i am feeling under the weather today so i need to rest at home",
+      "en_stt_cer": 0.0,
+      "en_stt_wer": 0.0,
+      "s2s_translation": "હું આજે હવામાનની નીચેનો અનુભવું છું તેથી મારે ઘરે આરામ કરવાની જરૂર છે",
+      "direct_mt_translation": "હું આજે હવામાનની નીચે અનુભવું છું, તેથી મારે ઘરે આરામ કરવાની જરૂર છે.",
+      "direct_mt_ms": 283.5,
+      "s2s_concept_recall": 0.75,
+      "direct_mt_concept_recall": 0.75,
+      "triggered_traps": [
+        "હવામાનની નીચે"
+      ],
+      "female": {
+        "timing_ms": {
+          "stt": 208,
+          "mt": 212,
+          "tts": 1402,
+          "total": 1822
+        },
+        "audio_sec": 6.92,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 6.92,
+          "rms_dbfs": -21.0,
+          "peak": 0.518,
+          "clip_frac": 0.0,
+          "bytes": 221644,
+          "issues": []
+        },
+        "roundtrip_stt": "હું આજે હવામાન ની નીચેનું અનુરૂપ છું તેથી મારે ઘરે આરામ કરવાની જરૂર છે",
+        "roundtrip_cer": 0.1014
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 78,
+          "mt": 297,
+          "tts": 1604,
+          "total": 1979
+        },
+        "audio_sec": 7.48,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 7.48,
+          "rms_dbfs": -18.2,
+          "peak": 0.907,
+          "clip_frac": 0.0,
+          "bytes": 239404,
+          "issues": []
+        },
+        "roundtrip_stt": "હું આજે હવામાન ની નીચે નો અનુભવ છું તેથી મારે ઘરે આરામ કરવાની જરૂર છે",
+        "roundtrip_cer": 0.058
+      },
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:હવામાનની નીચે",
+        "LITERAL_IDIOM_TRAP:હવામાનની નીચે"
+      ]
+    },
+    {
+      "id": "en2gu_09_multisent_doctor",
+      "category": "multi_sentence_family",
+      "input_audio_sec": 5.26,
+      "ref_text": "My grandmother is feeling much better now. Please thank the doctor for his help.",
+      "en_stt_transcript": "my grandmother is feeling much better now please thank the doctor for his hill",
+      "en_stt_cer": 0.0256,
+      "en_stt_wer": 0.0714,
+      "s2s_translation": "મારી દાદી હવે ઘણી સારી લાગણી અનુભવી રહી છે કૃપયા તેની પહાડી માટે ડૉક્ટરનો આભાર માનો",
+      "direct_mt_translation": "મારી દાદી હવે ઘણી સારી લાગણી અનુભવી રહી છે. કૃપયા એની મદદ માટે ડૉક્ટરનો આભાર માનો.",
+      "direct_mt_ms": 469.0,
+      "s2s_concept_recall": 1.0,
+      "direct_mt_concept_recall": 1.0,
+      "triggered_traps": [],
+      "female": {
+        "timing_ms": {
+          "stt": 195,
+          "mt": 473,
+          "tts": 1738,
+          "total": 2406
+        },
+        "audio_sec": 8.29,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 8.29,
+          "rms_dbfs": -20.4,
+          "peak": 0.668,
+          "clip_frac": 0.0,
+          "bytes": 265484,
+          "issues": []
+        },
+        "roundtrip_stt": "મારી દાની હવે ઘણી સારી લાગણી અનુભવી રહે છે કૃપયા તેની ભાડી માટે doctor નો આભાર માનો",
+        "roundtrip_cer": 0.1325
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 94,
+          "mt": 291,
+          "tts": 1827,
+          "total": 2212
+        },
+        "audio_sec": 8.95,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 8.95,
+          "rms_dbfs": -18.1,
+          "peak": 0.902,
+          "clip_frac": 0.0,
+          "bytes": 286284,
+          "issues": []
+        },
+        "roundtrip_stt": "મારી ગાદી હવે ઘણી સારી લાગણી અનુભવી રહી છે કૃપયા તેની પહાડી માટે કરનો આભાર માનો",
+        "roundtrip_cer": 0.0602
+      },
+      "issues": []
+    },
+    {
+      "id": "en2gu_10_multisent_learn_gujarati",
+      "category": "multi_sentence_learner",
+      "input_audio_sec": 5.0,
+      "ref_text": "Please speak a little slower. I am trying to learn Gujarati properly.",
+      "en_stt_transcript": "please speak a little slower i am thriving to learn gauges are added properly",
+      "en_stt_cer": 0.209,
+      "en_stt_wer": 0.3333,
+      "s2s_translation": "કૃપયા થોડી ધીમી વાત કરો હું શીખવા માટે સમૃદ્ધ છું ગેજ યોગ્ય રીતે ઉમેરવામાં આવે છે",
+      "direct_mt_translation": "કૃપયા થોડી ધીમી વાત કરો. હું ગુજરાતીને યોગ્ય રીતે શીખવાનો પ્રયાસ કરી રહ્યો છું.",
+      "direct_mt_ms": 282.5,
+      "s2s_concept_recall": 0.25,
+      "direct_mt_concept_recall": 0.5,
+      "triggered_traps": [],
+      "female": {
+        "timing_ms": {
+          "stt": 243,
+          "mt": 273,
+          "tts": 1598,
+          "total": 2114
+        },
+        "audio_sec": 7.75,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 7.75,
+          "rms_dbfs": -20.7,
+          "peak": 0.634,
+          "clip_frac": 0.0,
+          "bytes": 247884,
+          "issues": []
+        },
+        "roundtrip_stt": "કૃપયા થોડી દિમી વાત કરો હું શીખવા માટે સમૃદ્ધ છું કે જે યોગ્ય રીતે ઉમેરવામાં આવે છે",
+        "roundtrip_cer": 0.0617
+      },
+      "male": {
+        "timing_ms": {
+          "stt": 116,
+          "mt": 395,
+          "tts": 1663,
+          "total": 2174
+        },
+        "audio_sec": 8.21,
+        "wav_health": {
+          "valid": true,
+          "duration_sec": 8.21,
+          "rms_dbfs": -18.5,
+          "peak": 0.855,
+          "clip_frac": 0.0,
+          "bytes": 262924,
+          "issues": []
+        },
+        "roundtrip_stt": "કૃપયા થોડી ધીમી વાત કરોડ શીખવા માટે સમૃદ્ધ છું ગેજ યોગ્ય રીતે ઉમેરવામાં આવે છે",
+        "roundtrip_cer": 0.0494
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.25;missing=ધીમે/ધીરે,બોલ,ગુજરાતી)",
+        "EN_TTS_TO_STT_DRIFT(WER=0.33:'please speak a little slower i am thriving to learn gauges are added properly')"
+      ]
+    }
+  ],
+  "suite4_edge_codeswitch": [
+    {
+      "id": "cs_studio_bank_balance",
+      "kind": "codeswitch_audio",
+      "input_desc": "મારા પતિ હંમેશા બેંક બેલેન્સ શુન્ય રાખે છે.",
+      "detected_src": "gu",
+      "stt_transcript": "મારા પતિ હંમેશા bank balance શૂન્ય રાખે છે",
+      "stt_cer": 0.2857,
+      "stt_wer": 0.375,
+      "translation": "my husband always keeps bank balance zero",
+      "concept_recall": 1.0,
+      "timing_ms": {
+        "stt": 127,
+        "mt": 218,
+        "tts": 722,
+        "total": 1066
+      },
+      "issues": [
+        "HIGH_STT_CER(0.29)"
+      ]
+    },
+    {
+      "id": "cs_studio_world_beautiful",
+      "kind": "transliterated_english_audio",
+      "input_desc": "વર્લ્ડ ઈઝ બ્યુટીફુલ માય ડીયર.",
+      "detected_src": "en",
+      "stt_transcript": "world is beautiful my dear",
+      "stt_cer": 0.8571,
+      "stt_wer": 1.0,
+      "translation": "World is beautiful my dear",
+      "concept_recall": 1.0,
+      "timing_ms": {
+        "stt": 192,
+        "mt": 170,
+        "tts": 527,
+        "total": 889
+      },
+      "issues": [
+        "HIGH_STT_CER(0.86)"
+      ]
+    },
+    {
+      "id": "cs_gujlish_roman_mota",
+      "kind": "gujlish_or_mixed_script",
+      "input_desc": "Kem cho mota bhai, aaj dinner ma su che?",
+      "detected_src": "en",
+      "translation": "Kem cho mota bhai, aaj dinner ma su che?",
+      "auto_route_translation": "કેમ ચો મોટા ભાઈ, આજ ડીનર મા સુ ચે?",
+      "direct_mt_ms": 580.0,
+      "concept_recall": 0.333,
+      "s2s_audio": {
+        "stt_transcript": "film જો મોટા ભાઈ",
+        "detected_src": "gu",
+        "translation": "if the film is the elder brother.",
+        "timing_ms": {
+          "stt": 4008,
+          "mt": 228,
+          "tts": 869,
+          "total": 5105
+        }
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=how are you,brother)",
+        "LANG_DETECT_MISCLASSIFIED(got=en,expected=gu)"
+      ]
+    },
+    {
+      "id": "cs_gujlish_roman_sleepy",
+      "kind": "gujlish_or_mixed_script",
+      "input_desc": "Mane bahu ungh aave che, chalo ghare jaiye.",
+      "detected_src": "en",
+      "translation": "Mane bahu ungh aave che, chalo ghare jaiye.",
+      "auto_route_translation": "માણે બાહુ ઉન - ચાં, ચલો ઘરે જયયે.",
+      "direct_mt_ms": 903.2,
+      "concept_recall": 0.0,
+      "s2s_audio": {
+        "stt_transcript": "મને બહુ જ ઉના આવે છે ઘરે ક્યારેય પહોંચીશું",
+        "detected_src": "gu",
+        "translation": "I'll ever get home.",
+        "timing_ms": {
+          "stt": 5089,
+          "mt": 203,
+          "tts": 237,
+          "total": 5528
+        }
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.00;missing=sleepy/sleep,home)",
+        "LANG_DETECT_MISCLASSIFIED(got=en,expected=gu)"
+      ]
+    },
+    {
+      "id": "cs_mixed_script_flight",
+      "kind": "gujlish_or_mixed_script",
+      "input_desc": "મમ્મી કહે છે કે morning flight on time છે પણ traffic બહુ છે.",
+      "detected_src": "gu",
+      "translation": "Mom says that morning flight is on time but traffic is too much.",
+      "auto_route_translation": "Mom says that morning flight is on time but traffic is too much.",
+      "direct_mt_ms": 237.8,
+      "concept_recall": 1.0,
+      "s2s_audio": null,
+      "issues": []
+    },
+    {
+      "id": "cs_mixed_script_station",
+      "kind": "gujlish_or_mixed_script",
+      "input_desc": "Please મને Ahmedabad railway station જવાનો રસ્તો બતાવો.",
+      "detected_src": "gu",
+      "translation": "Please show me the way to Ahmedabad railway station.",
+      "auto_route_translation": "Please show me the way to Ahmedabad railway station.",
+      "direct_mt_ms": 222.6,
+      "concept_recall": 1.0,
+      "s2s_audio": null,
+      "issues": []
+    },
+    {
+      "id": "edge_silent_wav",
+      "kind": "silent_audio",
+      "input_desc": "2.0s pure zero PCM 16 kHz WAV",
+      "detected_src": "en",
+      "stt_transcript": "",
+      "translation": "",
+      "output_audio_sec": 0.0,
+      "timing_ms": {
+        "stt": 21,
+        "mt": 0,
+        "tts": 0,
+        "total": 21
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_near_silent_65db",
+      "kind": "noise_floor_audio",
+      "input_desc": "2.0s -65 dBFS noise floor 16 kHz WAV",
+      "detected_src": "en",
+      "stt_transcript": "",
+      "translation": "",
+      "output_audio_sec": 0.0,
+      "timing_ms": {
+        "stt": 21,
+        "mt": 0,
+        "tts": 0,
+        "total": 21
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_1word_gu_namaste",
+      "kind": "one_word_clip",
+      "input_desc": "નમસ્તે (1-word Gujarati WAV)",
+      "detected_src": "gu",
+      "stt_transcript": "નમસ્તે",
+      "translation": "Hello",
+      "timing_ms": {
+        "stt": 50,
+        "mt": 145,
+        "tts": 164,
+        "total": 359
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_1word_en_welcome",
+      "kind": "one_word_clip",
+      "input_desc": "Welcome (1-word English WAV)",
+      "detected_src": "en",
+      "stt_transcript": "welcome",
+      "translation": "સ્વાગતો",
+      "timing_ms": {
+        "stt": 43,
+        "mt": 113,
+        "tts": 281,
+        "total": 437
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_noisy_15db_gu_studio_f1_monsoon",
+      "kind": "noisy_15db_snr",
+      "snr_db": 15.0,
+      "input_desc": "ચોમાસું અવશ્ય આવશે, અને, એકાદ વૃક્ષ, ઊછરી જશે. @ 15 dB SNR",
+      "clean_stt_cer": 0.0476,
+      "stt_transcript": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછેરી જશે",
+      "stt_cer": 0.0714,
+      "stt_wer": 0.25,
+      "translation": "The monsoon will definitely come and one tree will grow.",
+      "concept_recall": 1.0,
+      "timing_ms": {
+        "stt": 241,
+        "mt": 406,
+        "tts": 1488,
+        "total": 2135
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_noisy_10db_gu_studio_f1_monsoon",
+      "kind": "noisy_10db_snr",
+      "snr_db": 10.0,
+      "input_desc": "ચોમાસું અવશ્ય આવશે, અને, એકાદ વૃક્ષ, ઊછરી જશે. @ 10 dB SNR",
+      "clean_stt_cer": 0.0476,
+      "stt_transcript": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછેરી જશે",
+      "stt_cer": 0.0714,
+      "stt_wer": 0.25,
+      "translation": "The monsoon will definitely come and one tree will grow.",
+      "concept_recall": 1.0,
+      "timing_ms": {
+        "stt": 4896,
+        "mt": 388,
+        "tts": 720,
+        "total": 6004
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_noisy_15db_gu_studio_m5_47_rupees",
+      "kind": "noisy_15db_snr",
+      "snr_db": 15.0,
+      "input_desc": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા. @ 15 dB SNR",
+      "clean_stt_cer": 0.0312,
+      "stt_transcript": "સુડતાળીસ રૂપિયા ભરવાડને આપી દીધા",
+      "stt_cer": 0.0312,
+      "stt_wer": 0.2,
+      "translation": "paid for one and a half rupees to harwarad",
+      "concept_recall": 0.333,
+      "timing_ms": {
+        "stt": 178,
+        "mt": 316,
+        "tts": 657,
+        "total": 1151
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=47/forty-seven,shepherd)"
+      ]
+    },
+    {
+      "id": "edge_noisy_10db_gu_studio_m5_47_rupees",
+      "kind": "noisy_10db_snr",
+      "snr_db": 10.0,
+      "input_desc": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા. @ 10 dB SNR",
+      "clean_stt_cer": 0.0312,
+      "stt_transcript": "સુડતાળીસ રૂપિયા ભરવાડને આપી દીધા",
+      "stt_cer": 0.0312,
+      "stt_wer": 0.2,
+      "translation": "paid for one and a half rupees to harwarad",
+      "concept_recall": 0.333,
+      "timing_ms": {
+        "stt": 5370,
+        "mt": 287,
+        "tts": 725,
+        "total": 6382
+      },
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=47/forty-seven,shepherd)"
+      ]
+    },
+    {
+      "id": "edge_numbers_gu_digits_date",
+      "kind": "numbers_and_punctuation",
+      "input_desc": "૨૬ જાન્યુઆરી ૧૯૫૦ ના રોજ સવારે ૧૦:૧૫ વાગ્યે ભારતનું બંધારણ અમલમાં આવ્યું!",
+      "translation": "The Constitution of India came into force on 26 January 1950 at 10:15 am!",
+      "concept_recall": 1.0,
+      "direct_mt_ms": 498.4,
+      "tts_ms": 2515.1,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 7.66,
+        "rms_dbfs": -16.9,
+        "peak": 0.824,
+        "clip_frac": 0.0,
+        "bytes": 245004,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_numbers_gu_train_fare",
+      "kind": "numbers_and_punctuation",
+      "input_desc": "ટ્રેન નંબર 12951 સાંજે 5:45 વાગ્યે પ્લેટફોર્મ 3 પર આવશે; ટિકિટ ₹450 છે?",
+      "translation": "Train number 12951 will come to platform 3 at 5:45 pm; is the ticket ₹450?",
+      "concept_recall": 1.0,
+      "direct_mt_ms": 1207.8,
+      "tts_ms": 3228.2,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 7.12,
+        "rms_dbfs": -17.2,
+        "peak": 0.943,
+        "clip_frac": 0.0,
+        "bytes": 228044,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_numbers_en_flight_currency",
+      "kind": "numbers_and_punctuation",
+      "input_desc": "Flight 6E-204 departs at 7:30 PM on March 15, 2026, and the ticket costs 3,500 rupees!",
+      "translation": "ફ્લાઇટ 6ઈ-204 માર્ચ 15, 2026ના રોજ સાંજે 7:30 વાગ્યે રવાના થાય છે અને ટિકિટની કિંમત 3,500 રૂપિયા છે!",
+      "concept_recall": 1.0,
+      "direct_mt_ms": 1321.7,
+      "tts_ms": 4433.5,
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 14.22,
+        "rms_dbfs": -21.1,
+        "peak": 0.624,
+        "clip_frac": 0.0,
+        "bytes": 455244,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_long_24s_air_india",
+      "kind": "long_utterance_24.5s",
+      "input_audio_sec": 24.46,
+      "input_desc": "નાણાંકીય ખોટના આ આંકડા, એ સંજોગોમાં ખાસ મહત્ત્વના કહેવાય, જ્યારે ‘એર ઇન્ડિયા’ માથાડૂબ દેવામાં હોય અને સરકારે તેને, તબક્કાવાર રૂપિયા ત્રીસ હજાર કરોડનું તબક્કાવાર પેકેજ આપવાની જાહેરાત કરી હોય",
+      "stt_transcript": "નાણાકીય ખોટના આ આંકડા એ સંજોગોમાં ખાસ મહત્ત્વના કહેવાય જ્યારે air india માથા ડૂબ દેવામાં હોય અને સરકારે તેને તબક્કાવાર રૂપિયા ત્રીસ હજાર કરોડનું તબક્કાવાર package આપવાની જાહેરાત કરી હોય",
+      "stt_cer": 0.1033,
+      "stt_wer": 0.2069,
+      "translation": "These fiscal deficit are of particular importance in circumstances when the air india is in dip and the government has announced a phased package of Rs. 30,000 crore in a phased manner",
+      "concept_recall": 0.875,
+      "timing_ms": {
+        "stt": 5223,
+        "mt": 991,
+        "tts": 4740,
+        "total": 10954
+      },
+      "wav_health": {
+        "valid": true,
+        "duration_sec": 13.17,
+        "rms_dbfs": -17.2,
+        "peak": 0.963,
+        "clip_frac": 0.0,
+        "bytes": 421484,
+        "issues": []
+      },
+      "issues": []
+    },
+    {
+      "id": "edge_raw_48khz_wav",
+      "kind": "non_16khz_input",
+      "input_desc": "48 kHz raw studio WAV passed directly",
+      "issues": [
+        "CRASH_ON_48KHZ_WAV:resampling 48000 Hz audio to 16000 Hz needs soxr: pip install \"cactus-compute[mic]\""
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "suite": "gu2en_studio",
+      "id": "gu_studio_f3_streetfood",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.40;missing=especially/particularly,dabeli,vadapav/vada)",
+        "HIGH_STT_CER(0.34)"
+      ],
+      "ref": "ખાસ કરીને, દાબેલી, વડાપાંઉ, પફ, સેન્ડવીચને, અમે, પ્રાયોરીટી, આપીએ છીએ.",
+      "stt": "ખાસ કરીને દાબેલી વડાપાઉં પફ sandwich ને અમે priority આપીએ છીએ",
+      "mt": "We specifically give puff sandwich priority to Dabelli pouch sandwich."
+    },
+    {
+      "suite": "gu2en_studio",
+      "id": "gu_studio_f6_colloquial_hut",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=hut/shack,dilapidated/rickety)"
+      ],
+      "ref": "એનું ખોરડું, ખૂબ જૂનું પુરાણું, અને, ખખડધજ હતું.",
+      "stt": "એનું ખોરણું ખૂબ જૂનું પુરાણું અને ખખડદ જ હતું",
+      "mt": "Its chronicle was a very old myth and kakharad."
+    },
+    {
+      "suite": "gu2en_studio",
+      "id": "gu_studio_m2_ashamed_legs",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.25;missing=ugly,leg/legs,ashamed/embarrassed)"
+      ],
+      "ref": "પરંતુ આ લાંબા કદરૂપા પગથી તો હું લજવાઈ જાઊં છું.",
+      "stt": "પરંતુ આ લાંબા કદ રૂપા પગથી તો હું લજવાય જાઉં છું",
+      "mt": "But this long size of silver is silver, I'm leaving."
+    },
+    {
+      "suite": "gu2en_studio",
+      "id": "gu_studio_m3_vile_modhe_idiom",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.00;missing=angry/furious,finally/eventually,disappointed/crestfallen)"
+      ],
+      "ref": "એણે ગુસ્સે થઈ ખૂબ ધમપછાડા કર્યા, છેવટે વીલે મોઢે પાછો ફર્યો.",
+      "stt": "એણે ગુસ્સે થઈ ખૂબ ધમ પછાડા કર્યા છેવટે વિલે મોઢે પાછો ફર્યો",
+      "mt": "He angrily retreated to Ville's mouth"
+    },
+    {
+      "suite": "gu2en_studio",
+      "id": "gu_studio_m4_facebook_amasta",
+      "issues": [
+        "HIGH_STT_CER(0.29)"
+      ],
+      "ref": "ગયા અઠવાડિયે મારા ફેસબુક પેજ પર, મેં અમસ્તા જ એક સર્વે કરાવ્યો હતો.",
+      "stt": "ગયા અઠવાડિયે મારા facebook page પર મેં અમસ્તાજ એક survey કરાવ્યો હતો",
+      "mt": "i made an amstage survey on my facebook page last week"
+    },
+    {
+      "suite": "gu2en_studio",
+      "id": "gu_studio_m5_47_rupees",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=47/forty-seven,shepherd/herdsman)"
+      ],
+      "ref": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા.",
+      "stt": "સુડતાળીસ રૂપિયા ભરવાડને આપી દીધા",
+      "mt": "paid for one and a half rupees to harwarad"
+    },
+    {
+      "suite": "gu2en_colloquial",
+      "id": "colloq_1_kem_cho_mota_bhai",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:why are you",
+        "LITERAL_IDIOM_TRAP:why are you"
+      ],
+      "ref": "કેમ છો મોટા ભાઈ",
+      "stt": "કેમ છો મોટા ભાઈ",
+      "direct_mt": "Why are you older brother?",
+      "s2s_mt": "Why are you older brother?"
+    },
+    {
+      "suite": "gu2en_colloquial",
+      "id": "colloq_2_chai_ganthiya",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:tuber",
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:tubers",
+        "LOW_CONCEPT_RECALL(0.00;missing=let's/let us,hot/piping hot,tea/chai)"
+      ],
+      "ref": "ચાલો ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ",
+      "stt": "ચાલુ દર માગ્રમચા અને ગાંતિયા ખાવા જઈ રે",
+      "direct_mt": "Let's eat hot tea and tubers.",
+      "s2s_mt": "Going to eat every magramcha and gantia"
+    },
+    {
+      "suite": "gu2en_colloquial",
+      "id": "colloq_4_majama",
+      "issues": [
+        "DIRECT_MT:LOW_CONCEPT_RECALL(0.33;missing=what's up/what is going on,fine/good)",
+        "LITERAL_IDIOM_TRAP:in fun",
+        "LOW_CONCEPT_RECALL(0.33;missing=what's up/what is going on,fine/good)"
+      ],
+      "ref": "શું ચાલે છે ભાઈ, બધું મજામાં ને?",
+      "stt": "શું ચાલે છે ભાઈ બધું મજામાં ને",
+      "direct_mt": "What's going on, brother, everything is fun?",
+      "s2s_mt": "what's going on in fun, brother everything is fun."
+    },
+    {
+      "suite": "gu2en_colloquial",
+      "id": "colloq_6_mathu_na_kha",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:eat my head",
+        "LOW_CONCEPT_RECALL(0.33;missing=interfere/disturb,nag/bother)"
+      ],
+      "ref": "મારા કામમાં દખલ ના કર, મારું માથું ના ખા.",
+      "stt": "મારા કામ માં દખાય ના કર મારું માથું નાખ્યા",
+      "direct_mt": "Don't interfere with my work, don't eat my head.",
+      "s2s_mt": "Don't hurt me in my work"
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_02_greeting_family",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:શુભ સવારે",
+        "LITERAL_IDIOM_TRAP:શુભ સવારે"
+      ],
+      "ref": "Good morning! How are you and your family doing today?",
+      "en_stt": "good morning how are you and your family doing today",
+      "direct_mt": "શુભ સવારે! આજે તમે અને તમારો પરિવાર કેવી રીતે છે?",
+      "s2s_mt": "શુભ સવારે આજે તમે અને તમારો પરિવાર કેવી રીતે છે"
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_03_question_station",
+      "issues": [
+        "EN_TTS_TO_STT_DRIFT(WER=0.36:'where is the real way station and how much does it get to atmospheric cost')"
+      ],
+      "ref": "Where is the railway station, and how much does a ticket to Ahmedabad cost?",
+      "en_stt": "where is the real way station and how much does it get to atmospheric cost",
+      "direct_mt": "રેલવે સ્ટેશન ક્યાં છે અને અમદાવાદની ટિકિટની કિંમત કેટલી છે?",
+      "s2s_mt": "વાસ્તવિક માર્ગ સ્ટેશન ક્યાં છે અને તે વાતાવરણના ખર્ચમાં કેટલું મળે છે"
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_04_food_masala_tea",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.00;missing=ગરમ,ચા,નાસ્તો/નાસ્તા)",
+        "EN_TTS_TO_STT_DRIFT(WER=0.38:'we would love to drink coffee and be fresh snacks for greek past')"
+      ],
+      "ref": "We would love to drink hot tea and eat fresh snacks for breakfast.",
+      "en_stt": "we would love to drink coffee and be fresh snacks for greek past",
+      "direct_mt": "અમે ગરમ ચા પીવા અને નાસ્તા માટે તાજા નાસ્તા ખાવાનું પસંદ કરીશું.",
+      "s2s_mt": "અમે કોફી પીવા અને ગ્રીકના ભૂતકાળ માટે તાજા સ્નેક્સ બનવું પસંદ કરીશું."
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_06_idiom_raining_cats_dogs",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:કૂતરા",
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:બિલાડી",
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:બિલાડીઓ",
+        "LITERAL_IDIOM_TRAP:કૂતરા",
+        "LITERAL_IDIOM_TRAP:બિલાડી"
+      ],
+      "ref": "It is raining cats and dogs outside, please take an umbrella.",
+      "en_stt": "it is raining cat and dogs outside please take an umbrella",
+      "direct_mt": "તે બહાર વરસાદી બિલાડીઓ અને કૂતરાઓ છે, કૃપયા એક છત્ર લઈ લો.",
+      "s2s_mt": "તે વરસાદી બિલાડી અને બહારના કૂતરાઓ છે કૃપયા એક છત્ર લઈ લો"
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_07_idiom_piece_of_cake",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:કેકનો ટુકડો",
+        "LITERAL_IDIOM_TRAP:કેકનો ટુકડો",
+        "LOW_CONCEPT_RECALL(0.25;missing=ચિંતા,આવતીકાલે/કાલે,સહેલ/સરળ)",
+        "EN_TTS_TO_STT_DRIFT(WER=0.50:'jones were very unvaccinated exams from morrow it will be a piece of cake')"
+      ],
+      "ref": "Don't worry about the exam tomorrow, it will be a piece of cake.",
+      "en_stt": "jones were very unvaccinated exams from morrow it will be a piece of cake",
+      "direct_mt": "આવતીકાલે પરીક્ષાની ચિંતા ન કરો, તે કેકનો ટુકડો હશે.",
+      "s2s_mt": "જોન્સ મોનાથી ખૂબ જ રસી અપાયેલી પરીક્ષાઓ હતી તે કેકનો ટુકડો હશે."
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_08_idiom_under_weather",
+      "issues": [
+        "DIRECT_MT:LITERAL_IDIOM_TRAP:હવામાનની નીચે",
+        "LITERAL_IDIOM_TRAP:હવામાનની નીચે"
+      ],
+      "ref": "I am feeling under the weather today, so I need to rest at home.",
+      "en_stt": "i am feeling under the weather today so i need to rest at home",
+      "direct_mt": "હું આજે હવામાનની નીચે અનુભવું છું, તેથી મારે ઘરે આરામ કરવાની જરૂર છે.",
+      "s2s_mt": "હું આજે હવામાનની નીચેનો અનુભવું છું તેથી મારે ઘરે આરામ કરવાની જરૂર છે"
+    },
+    {
+      "suite": "en2gu",
+      "id": "en2gu_10_multisent_learn_gujarati",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.25;missing=ધીમે/ધીરે,બોલ,ગુજરાતી)",
+        "EN_TTS_TO_STT_DRIFT(WER=0.33:'please speak a little slower i am thriving to learn gauges are added properly')"
+      ],
+      "ref": "Please speak a little slower. I am trying to learn Gujarati properly.",
+      "en_stt": "please speak a little slower i am thriving to learn gauges are added properly",
+      "direct_mt": "કૃપયા થોડી ધીમી વાત કરો. હું ગુજરાતીને યોગ્ય રીતે શીખવાનો પ્રયાસ કરી રહ્યો છું.",
+      "s2s_mt": "કૃપયા થોડી ધીમી વાત કરો હું શીખવા માટે સમૃદ્ધ છું ગેજ યોગ્ય રીતે ઉમેરવામાં આવે છે"
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "cs_studio_bank_balance",
+      "issues": [
+        "HIGH_STT_CER(0.29)"
+      ],
+      "detail": {
+        "input_desc": "મારા પતિ હંમેશા બેંક બેલેન્સ શુન્ય રાખે છે.",
+        "stt_transcript": "મારા પતિ હંમેશા bank balance શૂન્ય રાખે છે",
+        "translation": "my husband always keeps bank balance zero",
+        "detected_src": "gu"
+      }
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "cs_studio_world_beautiful",
+      "issues": [
+        "HIGH_STT_CER(0.86)"
+      ],
+      "detail": {
+        "input_desc": "વર્લ્ડ ઈઝ બ્યુટીફુલ માય ડીયર.",
+        "stt_transcript": "world is beautiful my dear",
+        "translation": "World is beautiful my dear",
+        "detected_src": "en"
+      }
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "cs_gujlish_roman_mota",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=how are you,brother)",
+        "LANG_DETECT_MISCLASSIFIED(got=en,expected=gu)"
+      ],
+      "detail": {
+        "input_desc": "Kem cho mota bhai, aaj dinner ma su che?",
+        "translation": "Kem cho mota bhai, aaj dinner ma su che?",
+        "detected_src": "en"
+      }
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "cs_gujlish_roman_sleepy",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.00;missing=sleepy/sleep,home)",
+        "LANG_DETECT_MISCLASSIFIED(got=en,expected=gu)"
+      ],
+      "detail": {
+        "input_desc": "Mane bahu ungh aave che, chalo ghare jaiye.",
+        "translation": "Mane bahu ungh aave che, chalo ghare jaiye.",
+        "detected_src": "en"
+      }
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "edge_noisy_15db_gu_studio_m5_47_rupees",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=47/forty-seven,shepherd)"
+      ],
+      "detail": {
+        "input_desc": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા. @ 15 dB SNR",
+        "stt_transcript": "સુડતાળીસ રૂપિયા ભરવાડને આપી દીધા",
+        "translation": "paid for one and a half rupees to harwarad"
+      }
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "edge_noisy_10db_gu_studio_m5_47_rupees",
+      "issues": [
+        "LOW_CONCEPT_RECALL(0.33;missing=47/forty-seven,shepherd)"
+      ],
+      "detail": {
+        "input_desc": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા. @ 10 dB SNR",
+        "stt_transcript": "સુડતાળીસ રૂપિયા ભરવાડને આપી દીધા",
+        "translation": "paid for one and a half rupees to harwarad"
+      }
+    },
+    {
+      "suite": "edge_codeswitch",
+      "id": "edge_raw_48khz_wav",
+      "issues": [
+        "CRASH_ON_48KHZ_WAV:resampling 48000 Hz audio to 16000 Hz needs soxr: pip install \"cactus-compute[mic]\""
+      ],
+      "detail": {
+        "input_desc": "48 kHz raw studio WAV passed directly"
+      }
+    }
+  ]
+}

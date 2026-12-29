@@ -1,363 +1,176 @@
-# smol-gujju-tts: Offline Gujarati text to speech in one Python file. Zero imports.
-# Trained on SPRINGLab/IndicTTS_Gujarati using the small-tts parametric vocoder recipe.
-P = " @AiueEoOYWkKgGcCjJTXDQNtFZdnpfbBmyrlLvSsh"
-V = "@AiueEoOYW"
-NP = 42
-
-IV = {"\u0a85":"@","\u0a86":"A","\u0a87":"i","\u0a88":"i","\u0a89":"u","\u0a8a":"u","\u0a8b":"ru","\u0a8d":"E","\u0a8f":"e","\u0a90":"Y","\u0a91":"O","\u0a93":"o","\u0a94":"W"}
-MT = {"\u0abe":"A","\u0abf":"i","\u0ac0":"i","\u0ac1":"u","\u0ac2":"u","\u0ac3":"ru","\u0ac4":"ru","\u0ac5":"E","\u0ac7":"e","\u0ac8":"Y","\u0ac9":"O","\u0acb":"o","\u0acc":"W"}
-CN = dict(zip("કખગઘઙચછજઝઞટઠડઢણતથદધનપફબભમયરલળવશષસહ","kKgGncCjJnTXDQNtFdZnpfbBmyrlLvSSsh"))
-DG = {"0":"Suny@","1":"ek","2":"be","3":"tr@N","4":"cAr","5":"pAnc","6":"C@","7":"sAt","8":"AX","9":"n@v"}
-for _i,_k in enumerate("૦૧૨૩૪૫૬૭૮૯"): DG[_k] = DG[str(_i)]
-RM = {"ngh":"nG","chh":"C","kh":"K","gh":"G","ch":"c","jh":"J","th":"F","dh":"Z","ph":"f","bh":"B","sh":"S","aa":"A","ee":"i","ii":"i","oo":"u","uu":"u","ai":"Y","au":"W","ng":"n","ny":"n","a":"@","e":"e","i":"i","o":"o","u":"u","k":"k","g":"g","c":"c","j":"j","t":"t","d":"d","n":"n","p":"p","f":"f","b":"b","m":"m","y":"y","r":"r","l":"l","v":"v","w":"v","s":"s","h":"h","z":"j","q":"k","x":"ks"}
-RW = {"cho":"Co","chho":"Co","che":"Ce","chhe":"Ce","chu":"Cu","chhu":"Cu","bhai":"BAi","mota":"moTA","kyare":"kyAre","bau":"b@hu","bauj":"b@huj","pohchisu":"p@honciSu"}
-WK = set("ne mA Fi no ni nu nA ke to p@N Ce h@tu h@tA h@ti @ne e @ j j@".split())
-
+P=" @AiueEoOYWkKgGcCjJTXDQNtFZdnpfbBmyrlLvSsh"
+V=P[1:11]
+IV={chr(2693+i):v for i,v in enumerate("@,A,i,i,u,u,ru,,E,,e,Y,O,,o,W".split(","))if v}
+MT={chr(2750+i):v for i,v in enumerate("A,i,i,u,u,ru,ru,E,,e,Y,O,,o,W".split(","))if v}
+CN={chr(2709+i):c for i,c in enumerate("kKgGncCjJnTXDQNtFdZn.pfbBmyr.lL.vSSsh")if"."!=c}
+DG=dict(zip("0123456789","Suny@ ek be tr@N cAr pAnc C@ sAt AX n@v".split()))
+for _i in range(10):DG[chr(2790+_i)]=DG[str(_i)]
+RM=dict(s.split(":")for s in"ngh:nG chh:C kh:K gh:G ch:c jh:J th:F dh:Z ph:f bh:B sh:S aa:A ee:i ii:i oo:u uu:u ai:Y au:W ng:n ny:n a:@ e:e i:i o:o u:u k:k g:g c:c j:j t:t d:d n:n p:p f:f b:b m:m y:y r:r l:l v:v w:v s:s h:h z:j q:k x:ks".split())
+RW=dict(s.split(":")for s in"cho:Co chho:Co che:Ce chhe:Ce chu:Cu chhu:Cu bhai:BAi mota:moTA kyare:kyAre bau:b@hu bauj:b@huj pohchisu:p@honciSu".split())
+WK=set("ne mA Fi no ni nu nA ke to p@N Ce h@tu h@tA h@ti @ne e @ j j@".split())
 def g2p_gu(w):
-  toks,i,n = [],0,len(w)
-  while i<n:
-    ch = w[i]
-    if ch=="\u0a9c" and i+2<n and w[i+1]=="\u0acd" and w[i+2]=="\u0a9e":
-      toks += [["C","g",1],["C","n",0]]
-      i += 3
-      if i<n and w[i]=="\u0acd": toks[-1][2]=1; i+=1
-      elif i<n and w[i] in MT:
-        for s in MT[w[i]]: toks.append(["V" if s in V else "C",s,1])
-        i += 1
-      else: toks.append(["V","@",0])
-      continue
-    if ch in CN:
-      c = CN[ch]; i += 1
-      if i<n and w[i]=="\u0abc": i += 1
-      if i<n and w[i]=="\u0acd": toks.append(["C",c,1]); i += 1
-      elif i<n and w[i] in MT:
-        toks.append(["C",c,0])
-        for s in MT[w[i]]: toks.append(["V" if s in V else "C",s,1])
-        i += 1
-      else: toks += [["C",c,0],["V","@",0]]
-    elif ch in IV:
-      for s in IV[ch]: toks.append(["V" if s in V else "C",s,1])
-      i += 1
-    elif ch in "\u0a81\u0a82": toks.append(["N","n",1]); i += 1
-    elif ch=="\u0a83": toks.append(["C","h",1]); i += 1
-    else: i += 1
-  if not toks: return ""
-  res = []
-  for idx,t in enumerate(toks):
-    if t[0]=="N":
-      nxt = next((toks[k][1] for k in range(idx+1,len(toks)) if toks[k][0]=="C"),None)
-      if nxt: res.append(["C","m" if nxt in "pfbBm" else "N" if nxt in "TXDQN" else "n",1])
-    else: res.append(t)
-  toks = res
-  if not toks: return ""
-  vi = [idx for idx,t in enumerate(toks) if t[0]=="V"]
-  keep = [1]*len(toks)
-  if len(vi)>=2 and toks[-1][0]=="V" and toks[-1][1]=="@" and not toks[-1][2]:
-    if not (len(toks)>=3 and toks[-2][0]=="C" and toks[-3][0]=="C" and toks[-3][2]): keep[-1]=0
-  for idx in range(len(toks)-3,1,-1):
-    if keep[idx] and toks[idx][0]=="V" and toks[idx][1]=="@" and not toks[idx][2]:
-      if toks[idx-1][0]=="C" and not toks[idx-1][2] and toks[idx-2][0]=="V" and keep[idx-2] and toks[idx+1][0]=="C" and not toks[idx+1][2] and toks[idx+2][0]=="V" and keep[idx+2] and toks[idx-1][1]!="h":
-        keep[idx] = 0
-  return "".join(t[1] for t,k in zip(toks,keep) if k and t[1] in P[1:])
-
+ T,i,n=[],0,len(w)
+ while i<n:
+  c=w[i]
+  if"\u0a9c"==c and i+2<n and"\u0acd"==w[i+1]and"\u0a9e"==w[i+2]:
+   T+=[["C","g",1],["C","n",0]];i+=3
+   if i<n and"\u0acd"==w[i]:T[-1][2]=1;i+=1
+   elif i<n and w[i]in MT:
+    for s in MT[w[i]]:T+=[["V"if s in V else"C",s,1]]
+    i+=1
+   else:T+=[["V","@",0]]
+  elif c in CN:
+   x=CN[c];i+=1;i+=i<n and"\u0abc"==w[i]
+   if i<n and"\u0acd"==w[i]:T+=[["C",x,1]];i+=1
+   elif i<n and w[i]in MT:
+    T+=[["C",x,0]]
+    for s in MT[w[i]]:T+=[["V"if s in V else"C",s,1]]
+    i+=1
+   else:T+=[["C",x,0],["V","@",0]]
+  elif c in IV:
+   for s in IV[c]:T+=[["V"if s in V else"C",s,1]]
+   i+=1
+  elif c in"\u0a81\u0a82":T+=[["N","n",1]];i+=1
+  elif"\u0a83"==c:T+=[["C","h",1]];i+=1
+  else:i+=1
+ R=[]
+ for j,t in enumerate(T):
+  if"N"==t[0]:
+   u=next((T[k][1]for k in range(j+1,len(T))if"C"==T[k][0]),0)
+   if u:R+=[["C","m"if u in"pfbBm"else"N"if u in"TXDQN"else"n",1]]
+  else:R+=[t]
+ if not R:return""
+ v=[j for j,t in enumerate(R)if"V"==t[0]];K=[1]*len(R)
+ if len(v)>1 and"V"==R[-1][0]and"@"==R[-1][1]and not R[-1][2]:
+  if not(len(R)>2 and"C"==R[-2][0]and"C"==R[-3][0]and R[-3][2]):K[-1]=0
+ for j in range(len(R)-3,1,-1):
+  if K[j]and"V"==R[j][0]and"@"==R[j][1]and not R[j][2]and"C"==R[j-1][0]and not R[j-1][2]and"V"==R[j-2][0]and K[j-2]and"C"==R[j+1][0]and not R[j+1][2]and"V"==R[j+2][0]and K[j+2]and"h"!=R[j-1][1]:K[j]=0
+ return"".join(t[1]for t,k in zip(R,K)if k and t[1]in P[1:])
 def read(w):
-  if w in DG: return DG[w]
-  if any("\u0a80"<=c<="\u0aff" for c in w): return g2p_gu(w)
-  w = w.lower()
-  if w in RW: return RW[w]
-  out,i = "",0
-  while i<len(w):
-    if w[i:]=="ai": out += "Ai"; break
-    if i==len(w)-1 and w[i]=="a" and len(w)>1: out += "A"; break
-    k = next((m for m in (3,2,1) if w[i:i+m] in RM),0)
-    if k: out += RM[w[i:i+k]]; i += k
-    else: i += 1
-  return out
-
-def phrases(text):
-  ws,w = [],""
-  for c in text.strip()+".":
-    if ("\u0a80"<=c<="\u0aff" and not ("\u0ae6"<=c<="\u0aef")) or ("a"<=c.lower()<="z"): w += c
-    else:
-      if w: ws.append(w); w = ""
-      if c in DG: ws.append(c)
-      if ws and (c in ".,!?;:\n\u0964\u0965" or len(ws)>26):
-        yield ws,("?" if c=="?" else "," if c in ",;:" else ".")
-        ws = []
-
-def phones(ws):
-  res = []
-  for j,w in enumerate(ws):
-    p = read(w)
-    if not p: continue
-    vs = [i for i,c in enumerate(p) if c in V]
-    k = next((i for i in vs if p[i]!="@"),vs[0] if vs else 0)
-    weak = p in WK
-    for i,c in enumerate(p):
-      stress = abs(k-i)<=2 and p[k]!="@" and all(abs(x-i)+.3*(x<i)>=abs(k-i)+.3*(k<i) for x in vs[:4])
-      res.append((P.index(c),(i==0)-.5,(i+1==len(p))-.5,stress-.5,j==len(ws)-1,weak,i==k,j))
-  return res
-
-def unpack(data,freq):
-  lut = []
-  for i,n in enumerate(freq): lut.extend([(i-31,n,len(lut))]*n)
-  state,stream = 0,iter(data)
-  def row(size):
-    nonlocal state
-    out = []
-    for _ in range(size):
-      while state < 1<<24:
-        c = next(stream)
-        state = state*92 + c-33-(c>34)-(c>92)
-      block,offset = divmod(state,4096)
-      value,n,start = lut[offset]
-      state = block*n+offset-start
-      out.append(value)
-    return out
-  return [[row(n) for _ in range(m)] for m,n in ((215,44),(40,44),(41,40),(144,18))]
-
-A,U,O,H = unpack(
- b"#2c6xEmD;P%X3#;MawfQa}}R-(tW}pmcZ94~1-&}w@[&ku_h%}5>4tu2isnoDYvoUC<Dl@X#E8^D`Wm+*R}FC1cS:I$QJ&s#OF+ptq{Es)k&]_Lw;$74fp2<"
- b"IJ=r#G5;E4!y'3Bh{ltM%$vT)P]I`SN?R+kUM9f!XP{)F*gjjlrl[::##k9F+hMPHm~iMeY3!n}VxL[(u;5(gR^A$JFQar=*!rV{%!k+H_u2}~>)J`VYSmf*"
- b"dw:0QC.JWYkjx9rPC-#CS6hACYlQ>1s9<i!R<Xu*i,.$iRk@|;Lh_#{Pm{j*/*XUj?okcnv:Ymf)$tEKNd^0RFE-g51B3?RjmT7Q!N?;ZR9dp[B;.OX0-Ty,"
- b"~PDKpTq4Q1Ma7oorTIBtj)2gM88T{19%=N]I'.f'QC=*eu!z7M.Su{F|P>[hTPPahuOVO^t355E-aBFD>W1`e#iHY?fk[HcB%r(K1,q^%Bq&XDe7&(0cy!'`"
- b"L_m>zPI.fLS9T2px{zq$h(*Dst5`7vVWj~_59!VwPI.<Y.$|g}b>u9|o`<;RTR_+@+;f)^<[[D?EwS?&Bp.!lV6S6vu8@F[f2RKJsx]sE0[g25j$+J(L];x:"
- b"!K&GD=F~dBa}EYk)@^LZpT_J]]*Ya#M&/W@>kOK|JM%CSM`m9+[^~vE)mAcpHFK#k%vH'}nkc{?<|VQ..Q=-5boJgE>l*j[q1hPK?Y9i|/5OCF]Ti4P~O*U9"
- b"viImxR3/#kvN0X&1h!YOyAuhrZ>&m`|H]GD|&zjf]QJ?rB/R7camPNZylUP`lRpd}6WD152,/VUpfLr^)yX;B]Bgmd#>WA/)@#%:n1C95xy/Fn?0hk<tZ<`#"
- b"4pw8i`VXVS;31fG&I9GrPjbf!($l&<9C3Fv,yvYj+g9js+4a4XD,i+rDsh=b5hKD7e?Owb1e2&en/B|H&0I!@^i=#%hNWP5odDvwdf~XvpR2l[bM%7a6#BR-"
- b"B0R>}}k%TF%U8Mta?uUr43*irx@UONXsWW,8$8?F,$Ss6jAu0PSrjq(0O1y[e#`.R>,oc$*p1j#sZM|)Bzie3^eYFMxXg~Be?FQ!yJ}-^jXb%e%*V&idxKO6"
- b"}z<A.tQ:1:bULpI/OdGfx+FA<=dw3+=G^}*K>*2]hjQR#cWLAI;'qCz)y;}pZ]|j^pvC,gh2'{R'j]49<k2`!):stKQ'gm^cDxv@/1XHZIr!BbcBppXhBSj7"
- b"]ZU7pY8:B@bXD@v^T0)WUfe2XZ>{n3(:%Q{uqmNEs{R]OFJU%OGqKF-Cl}5@3~(G//QqN*=]%?WSW'a5Co]cs7.oY@Mp#E[8rT[VQjW%#bnC;Zi'q`TGcHU<"
- b"x/0`;6H~V(^r8imQLP.I.[3)f;n!,$WX4N-#,;<aW'W@kSw&IgH4B30c87(/d;BPC4KdG@b/.Dy[5{=r,{fAOhS|z5PSvR^cD>N-~VF#=65)?wL>HL+f/Bd2"
- b"2}&reSN4F]b?mL9yoKYf9R1kR[_Tk1HoJ6Omt#/0Vp1o],)W;_4!yuIxCzq=zx)PL6$k#1Hq~!J/>T-sb*I#E},Y*8P.VFEgV^qFJ}ve0=:Lb|)NO.H<!!{d"
- b"!6S!{8J{YWTQ7t9P.NDSIaPUf<WxLQ[9CeqQI2XGOluz*8p$2)5p~CQXFxZ^{4<B@Y-VNoCDEGv&(+y:<H[cy?Rx$Z.weHI0Zh|2`4fEpA.kP)H|I8aINwAG"
- b"c]V3Z2`6j(|^Q*ZZmX*%3kp9G~+'=DOwd=6IR%=%>83|kw1wYc_?c6o24_F3pQn])[O]JL+@aA,=I@1v_~B0M}%7,VQ]w2?a`P{['#E(k_)@/bp`&l9;lRO<"
- b"*aC70[mFI*3te5;6=#MPBh)C:W!v+bumFu)C@KI8]}xD>iBUMpbWs8r{x@Wc-}Sfwg{'{QfO$gB$9WD^?ay>7)RpbmN]r*;a4c<L.S|Ob6Cpi/_SUGLPK=vj"
- b"4q1R`<hUcH=qWUPg*g{W(ynDA8?H:Qbyy)J=`.VxbkKqu0%nrT,SV7!'Ah}c.&Pf@9c@r`n<,}RF9J_}7IQCD=7I;HAHr-Cm|v|%^BHR#Ya#l^?NEamHyY3N"
- b"7yJmR}ibPG^_U5W.`iXXbM]c<iKzZc-V4h[LZcwUyam*=9$e=yz/exiqyr)&?~i{voodOIN*`T=JG`OkztzF}]deeWG3QVvO!YE7eJ_U!lvFd~R1]!WL!)U$"
- b"Q&-HU8%mG%6g2(;&!8sY/uuM#nV;BEH1k.6Ga5USI&_Q]Z3IDay+#vSi]QXq@,B_1VZD~Kt'`Oox/`T*+3nD?K2;bEN!8'g6L6?W@U?$_;%$Jl,Yz]@w'RlI"
- b"P3wF61uL$FAF|jB)x|Os5>hCO*K@%y+[>#oRd8%udM6PIqh<Yd5fpyN8Ha^E^KxEQ@)A|*Oan6/oJ#lJ54_]{8;w/e?~'o:;F7r|/Fyj!:YIqgR_Fz+DH):u"
- b"h$[z7.+YTnRDova_GP:opiJpZ~bjI6m</@Zy%vJC=$!8N`jV58{x)WR'X.eoniUEqdMNfw$gZrtdp@ANN`j%b*dK3y<o3[su`KYY$RNZtO:bSfL;!z?&ZNug"
- b"QO~z4.wyFzx*#@vj];7_]cG##>6%(zcI@+Bt0S3!a$HO^-ML{l5pdbo4~,?KN8tGGNzf#$rFIQ(W+8?@:>4aHT`A$?lm}I[07='(NT![af~Pn/W(M9;__J6F"
- b"`ifM|-djp}HrCF-oy=M!qP.dtA)UQN&$Vc@-}mJYt,`?8WQA{=o){oe^Yn?t9E:1E@8D=7HVLv[U-C;haQlN}'^x=.+CBE/sGa8$zOX&(fta~8w00]o<qP7B"
- b"j6-*`%!QNsMRA5[XL;$A5=y$a6/8f[{CYKTlFX0BDkito>%VDYA,Pk-h@pz%./I&QO~q]p6[f{E(c`Z5`t:f$qIp*wuU[[=fL{lJaFt6vJyI.8@JrPZ'0o4Q"
- b"k$]i'^)%xSrrie{:B{d%KFvs5Lu;k(!azTSeMx4an{95zzZvs9qPK`=tb;(rF1(~*U3~je8<O+-UG{j.x||Z7jZ<3k_3x+S]IywgH'TqjwcE'i|ke7$X{i|-"
- b"[0qjaH$W6jI3bdbzc5#l3mXj[8JeZ]Q8Gg0wE!.9'IoesmXytI5Q,rlg^SE_^I9a-'%%-&/jhqAPpqrX>pS5X7xsO2T`0c.._hH(P2!@}hhoSi1hU^=GO38b"
- b">@tuu.o{pV-a=S3*i|RYa1jxZ-G7lY7l`#GF}UfZX){{{M8z[a.Qj&s]ZKq%P5|J~A]$zY4>XgBa>?28IDU,3F~M;Kbwy6^B;H#a;zlK{z+M%n>Jxnuu7ky*"
- b"#dt}'g:JAeJ|-}}M>oI49l97SSxvUQ/:*LROYV@B^wqbkJN%Bu)$F&y=lrXX^AuuuOIWRA>I)X-Mf3/HUe3j/;Ta=&|q}TFj65TzkO>|c@^;1xik`>*;5=|Y"
- b")*9QPdIXl{=2&O_*fwLn7F,4y?_>`h5~nz32uPCQf~+}2@'v::%aD&hJeX@t0w-mFd[L+*&^a'nt~/N|2#:~%%L=-hgp/;4H$%591_1[T_28{*Knb*(R#U2H"
- b"E)jT8W]-AlSoudw1doTbr]gdo42IiX(_l3u$+h4{NAzm}6`EKbI}oO`>P0~<<D~9(DQiTn.j;!oSBp)H/=sk]j7rf.+QaD[zxQW0h?B*pm]V']jgO[}ZDUbD"
- b"C@Wo8n_TmO!nP)uEf`jS!3I.1c$00eg^@HPPD-*w,4N#P{Ni8UcWE`v~~q10D4W1D,uH9BBx*$<-eo<;-&/<JCu&ZWLu-p2>L4o5X=a0/dSv41e&t0T.-Gj*"
- b"/KPBF~&d2);<OXU>qJX,T0OMX!Dg[d)-O/6cF6T(;@LJoB7/I3^+9=v4}-ksP)7;3P!v/7XqN~nbQr~6R:iQ_!2Sg(AC9&xSEr%t@W%s/j0I=1!9}TZx;[EL"
- b"A'Z2h-OK2#sM.M5)!S^ysnbycKBYJX0~V+UAt`jwOX`RK)iYN(1IC*`(-9TP`oyRfe|6w'/FN;mZiqhSK!mWv|1nFHUL3^PvMT#uoj21*]m;%Ti+&(*A!Vts"
- b"1}Y=Xi#T.`o,#P+0b6(a=%s?Ge-Kg&zs-.741guUrmde,f8gO%+OP~kFDm*B>JSG?kMB9)!.u#k,[PPj,$Q_}EIEvi?!):MaAzbTj$WY}6w1t6^):afWA'BU"
- b"uMXD#kzF]VDS?_0iN)hFNtxLT~Ow5xSs&hbYFE1*YU%cQ_Nh4yFE`Cg9I>'BZ.wI7YKwGX$`IM@`[fI48Oc6$RQ2Hbn,R)v5px9Y'2^~M1L^L-.tj_qWM<)n"
- b"{;ZiO%tGH*1Cu;.Ta%E_:gBfjv#BR[Z>+z<23+z;sx/y3,qF^7D9P9a|qIe#{71,')R(3s$R5E?$2)Ok%/st`^ffslz:Ea$-aNT<vaZzc#%!>XnRVEGaBS.="
- b"}4Z{wl;`v?G)/KKbxg.k7z8S$-Q</Gl8q{97<!=S~V9`H/%'xiwC6WK%u,?jDG_a4>Y:2B+F[I#M7C*NW!BOA*0L%dApbS;#e!pBT{&VA_3?vO:O/v8i>]e7"
- b"PoV.TzW6R8wJB<mtb$K~]4IMEAYSS9p~t.[2|D!Fw)0.~)@a+KlOZtNM48'E3H,|I6QhvGxlH7L'c5(FmX-0o&W$NmUeI<:uW'$}U(RRfq:67J.{W@Yq'ROR"
- b"&,,G/N|j~Y$0K_IYHz^aXryDce/HzGY5.%d/]/A#sDW*pQJZA~IPD:7][!]VkNLh!Pe-Y0ITfTa&p/so7+]iyW'ZPHu4YhWI[XEIz(5wd{NYGQ1(!mc~vgxG"
- b"z~9^2LZ(c9{7ay#k*9o|T?Y*VcOMszD'4hke?.jW(fVX!1mbf,ZO!,62tK_hzu*-rPxf#re4`_<C?y<L-+#LM)W:vs[O-lw6=6Sj26HclHXHt2>1AZH6J(G0"
- b"xYpfl!SD!6}WSu&c672+X<58=?r`TSK6*20H)^7vCCFXL'eR0fV|a&4:}%{H?NeH(#^a>VRgb{l5aj5n[3SCa/H|f/sZGiuzLnF>9PON+p:,4a6}+`>oPH)7"
- b"R?q/evyA:1Qw71;ZT:GzIU&T3a,VNC0JzKv>st~8zc2=]ud5]Ko?yEPF;n]pHB:yE1;9F*L'~X<KEPx0W3guJP`vNr$D8{cpLgN=ATq-3rs{@gb2nRt|m7R,"
- b"F`TS>'Nhu'_LBC=[pn1z,gS|76BH@/aNm~7O;5lR>}~zv!^P;_Zub.JyO2qVVoukW.2f00kFM(Uc-Lg8-2$4+Sb+K-hSj?LKZ9;LD}c2xod95N+sY]6jR[a~"
- b"+j`8gd2+;!(6:NO0`%IEazsje{I'V#Q0*_omrUS|Jo.ZG4Y.vq2m3#w.8ol#J5['&ws.g`9|G&h|)h=]^nrhKsH](-;Ht6l>s4UoQ:$cb5MCNwi-O@UN?-&6"
- b"BWd%Whh4lfqI/wr;gF=0r0An,ubv6GNeGyNQuE:Xz'BA>Oh/h_]P?+a#V&.,6jVzcoLuWoh1_@dx54^tP>(x^I@&`Nf5=2I-fq<,=?9jfvQQf`a(mr?ExPgp"
- b"OOekSmE`W%EW.>S/gKqs-9$c}II$#{Nr^.&A,!:-YS#=NFMOdy-17zy?&i~0]R,QT3Q|Kc6LHMBH'GMSsD3JOtZtz+OW/HxV(4>gH+Bl%Fr*,0iN,0|K^CG4"
- b"S]i;_0bjpc{TMlfoHkorU>,(vQ.BE2Ev1-aHPmY'=p)+RzgZ(Zg+*Y&]3CK4*GDoFa)!{E112K{dT%iJ{buTHCjSJI3YxLa|*q;/w.Sj{U?8.f`qS_sSgw^%"
- b"YU0l_HrU1Y(W]PQ07(DY0_6Yo}U7@T#wz0dPS?4A2W:oCLN*&aGyQ=^f$6tpyK$A6b:TPRFL1gT<~O!?)Pe]):7paM8[.nj>8+SOv%Y^S$afH9mf^{Ku:VPH"
- b"wWwH]KX+E93WU=~|vCA}*CJ1h!9F2Yw[btaLVnGM{MW{)6`)a|B5A^*{sX[lpFLV=qL1oZ>D[S-a[_UHr0sSVn(KJ1S'S#s#>17~<#PEz-=QdX{7CxOS7+EV"
- b"@+/mauJ{y7JKL@e!%0m7A;k~!07:sIBh$5Uphc`a'!|Y@%Te(ivZOUM<vW|!K5;exlA(O[*Eor0:e0C((/Uq1_BRx*673,x(tH9Ri(;Y''P~We-DcRk/u>7w"
- b"L)Obkn?>L4z'@Fb:]OWKeSyjy4q@UqTUkFvU&HEN1x^zywGhDd~.`Cb,zvp:i%G%)ADZSEnKQE*Hao{I('v?kQFc`OIi)I$DfuHqJFZk(^Tyd+xx<sZGwz4r"
- b"5<%Ai?zax`eYKJJ,M&^|AP#mK573DB&iM8=r2CzieX4a!l!*L&|V?{+BY2?p|g]'`Xk.d]e2=>J{[@;3Y5jbc2/3(-}h:QqQe=9Iv|Qq/xQ2Cq=79bLz?4(y"
- b"u]d^Wa5f==Vh0e5imiFxns)Iirm}OYTY2OK''oj!'$q#|v@jgAEvIg%ip8;Mt2c^g8_io<NnxmL1PfC{OCIHi,lvKJn3/g,-ABn[;cTq([up8d`[FE:8Waf@"
- b"Q-1XWnnPqIo3L|r?2LXVMv6#6YP~(/o?'=u;%(b`%Sm$C(j]DzLe`M!QCDm:622*?8LR[ZD7BGb({m{);rH$&/Uj'X6FUo`0czewe)j4,{kkl*l'uu{QXJ*h"
- b"OAsc(^dcj/O`6J/KJZz?+blRwO!zIR.gvR[0?B5yOn*O;YEpXT3{TQ4|&Z6D7!R<2-J5b2$aTX=(+?<-203nDMMeBrWKnE,,<H551!~[/0{|SzWpAKMce%/U"
- b"C'_)aDM6}jyg]4#9usF<RoJ/zE=b63|X|&vC.+j!c{LGcpaCA'qeA~n!TsRM+PRkHiqg5:f7F@?,(%LKF4-_CE}h?AIJpA<aq09C2E&lc(-!XQk--?LutX7P"
- b"qFG<z,ZE>X9'7}7&Rv'9Uu&9|xUQSM~~nYY)u/jOZA+0!'BUvgCegEEt&h1hZ+ng3*x=(oE?glku3n_h;ENGnsQ^o03OZE<s=MFoh::ITo)<~!@5&uR?&DR]"
- b"ZJ<QVsaZa}#!,%7US.}U5*zm^0Eyj<IA&m(Q^k$Dbr/@Xdsr+CGX>.s#J,bLd#{/7ip=b{I8%<;x8&b>#gS?)%H>Y.`)]b{=SI{NQg_IH2-p:p0=^:vSQwXq"
- b"7KQe;nSI;]Cp)8MXNbLiX=pFi**p;2lNlQhSAA~oCl.zZ<bYVO[9`W9CB_PBOdNu(Cqr;skR2=hB/O%_0:EvwlD4t'DyxTKZ:jQd!u:cz(d)YUA1.R3/0.dV"
- b"aghXgkAC$x]NlLtNu}y}0Z!#.QIYzhGlJf..7IxAqp>+v;t6CFr:$pDH_1_j>]@*h'e?91.8+KdV|N)9_bOdPfQ#_F{A/>/daxBzhU>GX$Au+#3-@fe9e0p:"
- b"EKeg0LCZvj8C&;I+v:lO4K`i|nE*7k<B<*FB|7TPgA3J>;;~vp|zqPx9kk{O+^;KQKlvu~Vp>J~I^XVx}C-Gs.W}!k}kzqp*1$/mDu#6VZW@1y.3:17(Ksrz"
- b"zOb1<u@~VH%_=;&;J7`;.tbszuYbKr+,_>82'[JOo|IR|TnPoab8YzT|e)6(vseX,S:**Ts/N]03lZ~dU26&_^k5ev@1Jxi$v/0Hy]<m-*Zcy`)7:<k3,b4K"
- b"XW)`]vM~(K|`61CNOYk~@^EYdxv,X<4#hwu[T7FT_AAX1ciK#8+=Q(gmkny2',m-_+Db6N9=z2qTyA9X5R}MT5,)9i!E.A*h$K_5Zhch+GlK_LA>:D@;(Yv-"
- b"ag~.9^+Rt`(BjNOOPBPhfRz.~$6K<K1}z#QC<;eGK_F4jt'2J9}aV&o):'rAw^LAWcX}L$D#Z=Pz+uuL1Bl@u[A82EQ;L=xay#GAoSUaa1Z@7hW738Mqj,Uf"
- b"DndR)%]$SfG%b=[7=1haGN*:7(Ww]HKHg{Wqtb?%ij#=SGjR7w7SaE19#z/}+jx)g:n4[e%,(pCaRTcsx:6cK#~qJ[kB))'9wwNW<ByCL7qJMU.%(CDk].GN"
- b">BCr<}nvJN3@|XtSigsdd+u('Ki]^&^])CKp8<'wVO3,RKIbrVx8/-Q7B?%cYFns*J]W;Uw|oe-N-lL6qfs$;?^XuByJ*8l[Okn[4Eo,Ekk]oLq8m)zH/3Bg"
- b"UA?WTDlsbJb(M::b42:*Ul)oDu)m&;c|k[d~CeWkLmra7kr(<Q;x-tEq#Z7L[[L,83zDP+FA|^*[#gWJ-<Kvt|Q&:&+LSiPLk:37ml9tPfl;*g;s(}Bf?'B}"
- b"WX.o$xB7cv_pg4(2UdU(2Z;CRO,_LCT,s0vRh(a-Nge@9w~j(!'94~GPDm5ZNzbG!b?;YZ!Um*(FeQ|K[Vh>vOu)r>Zl>@r5mQHC-hVb>,}GFxdk4){A/%qG"
- b"h=lDHJ&RK`i:BjV_uMR?Y6,{Fh<Ms/D~NPL,R0VHNJ?0D||&Ss9;5{A$hG_STLF+!H+M,jOtcCP,a`HegBv?/}I>(lPDBg-@L*u6/XJbt_gH}bQF_r_4|A%b"
- b"%--~!*x^}x{/SKUNd``I?5v.h,b1+)YVg0E3<[~+%,pf/fNtflW-&Wzo3JK)~E[K;5<vNDp3x'%Q@nGaTF&S71B6_a|u_odKEsW.<x^E~5HS<3%<<~;yWHnK"
- b"5^yGXH(wP5lX6GW*nJdAO=#LvSh!VTeU3cv*$s?o1O#+Dr!i%nJb:|_a=6n=R0V~Z#ox==IKWZW.-iH4zkJG@hUVN4koshMIX4--?;[x.@:GEKdP+BPLm!f#"
- b"0?><kDp4B)?L2Inm{F@7kb#,j@=XZbs$fJGyKs`^fj?N54.++stmuh#afN5>iuqj!1Yxu[zc||D%x8XkA(v`k<%CY-4xvpM`va$0&L'4j6ile^v?WYjI:5FP"
- b"ttcH-KO?/@if<^P/9#/Ig{y_#H1xWgv]]H)$Z$[q1TfZ&xYzvM'g2MlVA.@#g)4p31aGXd.iY<3<.~rw4<#!ViC:=%,P;v6c$)40UBm=qnw]CU(|:+EC.KO5"
- b"&a?L*^m%u}=$9{qDeVu[U.xHk/AdC?_?%N>Xr.Jyj'+8+^96^?/s@,Gi4lnoG&I'~",
- [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 2, 4, 4, 3, 4, 7, 13, 17, 23, 39, 71, 110, 190, 262, 387, 555, 669, 529, 399, 275, 180, 128, 74, 46, 22, 16, 10, 8, 3, 5, 3, 3, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-
-BIAS = [-3.292, -2.783, -3.164, -3.924, -4.447, -5.02, -5.793, -6.305, -6.358, -6.308, -6.345, -6.364, -6.392, -6.536, -6.771, -7.018, -7.206, -7.27, -7.204, -7.081, -6.983, -6.917, -6.848, -6.806, -6.886, -7.159, -7.484, -7.747, -7.918, -8.006, -7.975, -7.86, -7.577, -7.57, -8.308, -9.87, -10.095, -10.441, -9.436, -9.519]
-SCALES = [0.16, 0.1, 0.12]
-MED_F0 = 133.6
-F0_SCALE = 25.1
-MED_DUR = 22.0
-
-def dot(x,y): return sum(a*b for a,b in zip(x,y))
-def tanh(x): return 2/(1+2.718281828**(-2*x))-1
-
-def plan(ws,punc):
-  ps = phones(ws)
-  spans,pitch,beats = [],[],[]
-  for i,(c,b,e,s,last,weak,peak,j) in enumerate(ps):
-    l = ps[i-1][0] if i else 0
-    d = len(ps)-1-i
-    r = ps[i+1][0] if d else 0
-    q = punc=="?"
-    g = (b,e,s,last,weak,peak,j==0,i/len(ps)-.5,1/(1+i*.4),1/(1+d*.4),d<3,q,q/(1+d*.3),P[c] in V,1)
-    h = [tanh((x+y+z+dot(g,t))/16) for x,y,z,*t in zip(H[c],H[NP+l],H[2*NP+r],*H[3*NP:-3])]
-    logdur,a,u = [dot(h,k)/16 for k in H[-3:]]
-    n = max(6,min(46,round(MED_DUR*2**(logdur/1.7)*(1-.08*weak))))
-    spans.append((l,c,r,b,e,s,n,weak))
-    if peak and not weak: beats.append((len(pitch)+n*.47,(1j**(j*1.38)).real))
-    pitch.extend(a+(u-a)*((k+.5)/n-.26)*2 for k in range(n))
-  size = len(pitch)
-  for _ in range(3):
-    x = pitch[:1]*6+pitch+pitch[-1:]*6
-    pitch = [sum(x[j:j+13])/13 for j in range(size)]
-  for j,y in beats:
-    for k in range(max(0,int(j)-55),min(size,int(j)+56)):
-      pitch[k] += (.10+.22*y)*2.71828**(-((k-j)/24)**2)
-  return spans,pitch
-
-def predict(l,c,r,b,e,s,d,t):
-  rows = (A[c],A[NP+c],A[2*NP+c],A[3*NP+l],A[4*NP+r],*A[5*NP:])
-  s0,s1,s2 = SCALES
-  h = [tanh((x+y*t+w*t*t+u*(1-t)**2/4+v*(1+t)**2/4+.65*(b*a+e*f+s*g)+d*m+j)*s0)
-       for x,y,w,u,v,a,f,g,m,j in zip(*rows)]
-  h = [tanh(dot(row,h)*s1) for row in U]
-  return [dot(row,h)*s2 for row in O]
-
-def spectrum(c,t,s,out):
-  v = 0 if c in "sSf" else min(1,max(0,out[0]/7+.5))
-  x = [a+b for a,b in zip(out[1:],BIAS)]
-  y = x[:1]*4+x+x[-1:]*4
-  # Gentle formant sharpening to counter neural MSE smoothing
-  x = [a+.20*(a-sum(y[i:i+9])/9) for i,a in enumerate(x)]
-  if c in "sSf": x = [a+.18 for a in x]
-  return v,x,(sum(4**a for a in x)**.5+.3)**(-.12)
-
-def phrase(ws,punc):
-  spans,pitch = plan(ws,punc)
-  i = 0
-  for l,c,r,b,e,s,n,weak in spans:
-    g,j = n/MED_DUR,0
-    while g<.7: g*=2; j-=1
-    while g>1.4: g/=2; j+=1
-    d = .46*(j+2.88539*(g-1)/(g+1))
-    for k in range(n):
-      t = (k+.5)/n
-      left = len(pitch)-i
-      f = MED_F0+pitch[i]*F0_SCALE+3.5*(1j**(i*.036)).imag
-      f += max(0,1-left/65)**1.6*(36 if punc=="?" else 14 if punc=="," else -10)
-      v,x,rms = spectrum(P[c],t,s,predict(l,c,r,b,e,s,d,t*2-1))
-      rms *= .92+.12*(1j**(i*.029)).imag**2
-      rms *= (1-.12*weak+.05*pitch[i]+.06*s)
-      yield min(264,max(69,f)),v,x,rms*(1-.50*max(0,1-left/28)**2)
-      i += 1
-
-def frames(text):
-  pause = (MED_F0,0,None,0)
-  yield from [pause]*18
-  found = False
-  for ws,punc in phrases(text):
-    found = True
-    yield from phrase(ws,punc)
-    yield from [pause]*(28 if punc=="," else 50)
-  if not found: raise ValueError("expected Gujarati or Latin text")
-
-rev = [int(f"{i:08b}"[::-1],2) for i in range(256)]
-stages = [[1j**(i*2/n) for i in range(n)] for n in (1,2,4,8,16,32,64,128)]
-window = [(1j**(i/128)).imag for i in range(256)]
-
-def fft(x):
-  y = [x[i] for i in rev]
-  for roots in stages:
-    n = len(roots)
-    for j in range(0,256,2*n):
-      for i,z in enumerate(roots,j):
-        a,b = y[i],z*y[i+n]
-        y[i],y[i+n] = a+b,a-b
-  return y
-
-def bands():
-  edges = [*range(0,3201,100),3500,3800,4150,4600,5200,5900,6700,7600,8000]
-  i = 0
-  for j in range(129):
-    f = 16000*j/256
-    while edges[i+1]<f: i += 1
-    a = (f-edges[i])/(edges[i+1]-edges[i])
-    yield i,1-a,a,.998-min(.31,.30*(f/3500)**2)-.54*min(1,(f/4800)**2)
-
-bins = list(bands())
-
-def filter_frame(w,prev,x,nxt,v):
-  x = [a*.28+b*.44+c*.28 for a,b,c in zip(prev or x,x,nxt or x)]
-  x = [x[0]-2]+x+[x[-1]-1.6]
-  g = [x[i]*l+x[i+1]*h for i,l,h,_ in bins]
-  cep = fft(g+g[-2:0:-1])
-  env = fft([cep[0]/256]+[m.real/128 for m in cep[1:128]]+[cep[128]/256]+[0]*127)
-  sig = fft([a*b for a,b in zip(window,w)])
-  band = [0]
-  for i in range(1,129):
-    a,b = sig[i],sig[-i].conjugate()
-    q = bins[i][3]*v**.73
-    band.append(((a+b)*q**.5-1j*(a-b)*(1-q)**.5)*2**env[i])
-  return fft(band+[h.conjugate() for h in band[-2:0:-1]])
-
-def speak(text):
-  """Return signed 16-bit little-endian mono PCM at 16 kHz."""
-  z,phase,step = 123,0,1
-  w,y = [0j]*128,[0.]*256
-  buf,out = [],bytearray()
-  for f,v,x,r in frames(text):
-    buf = (buf+[(f,v,x,r)])[-4:]
-    for _ in range(80):
-      z = z*48271%2147483647
-      w.append((z/1073741824-1)*1.73205j)
-      phase += f/16000
-      if phase>=step:
-        phase -= step
-        step = 1+.008*(z/1073741824-1)
-        t = phase*16000/f
-        a = (16000/f)**.5*(.90+.20*z/2147483648)
-        w[-1] += a*(1-t)
-        w[-2] += a*t
-    if len(buf)<3: continue
-    _,v,x,r = buf[-3]
-    if x:
-      cur = filter_frame(w,buf[0][2],x,buf[-2][2],v)
-      for i,a in enumerate(window): y[i] += a*cur[-i].real*r*80/256**2
-    for a in y[:80]:
-      a *= 1.74
-      a = min(.995,max(-.995,a/(1+.18*a*a)))
-      out.extend(int(a*31700).to_bytes(2,"little",signed=True))
-    y = y[80:]+[0.]*80
-    w = w[80:]
-  return bytes(out)
-
-def save(pcm):
-  def u32(n): return n.to_bytes(4,"little")
-  header = (b"RIFF"+u32(len(pcm)+36)+b"WAVEfmt "+u32(16)+b"\x01\0\x01\0"
-            +u32(16000)+u32(32000)+b"\x02\0\x10\0data"+u32(len(pcm)))
-  i = 0
-  while True:
-    name = "gujju_male_voice"+(str(i) if i else "")+".wav"
-    try:
-      with open(name,"xb") as f: f.write(header); f.write(pcm)
-      return name
-    except FileExistsError: i += 1
-
-if __name__=="__main__":
+ if w in DG:return DG[w]
+ if any("\u0a80"<=c<="\u0aff"for c in w):return g2p_gu(w)
+ w=w.lower()
+ if w in RW:return RW[w]
+ o,i="",0
+ while i<len(w):
+  if"ai"==w[i:]:return o+"Ai"
+  if i==len(w)-1 and"a"==w[i]and len(w)>1:return o+"A"
+  k=next((m for m in(3,2,1)if w[i:i+m]in RM),0)
+  if k:o+=RM[w[i:i+k]];i+=k
+  else:i+=1
+ return o
+def phrases(t):
+ W,w=[],""
+ for c in t.strip()+".":
+  if("\u0a80"<=c<="\u0aff"and not"\u0ae6"<=c<="\u0aef")or"a"<=c.lower()<="z":w+=c
+  else:
+   if w:W+=[w];w=""
+   if c in DG:W+=[c]
+   if W and(c in".,!?;:\n\u0964\u0965"or len(W)>26):yield W,("?"if"?"==c else","if c in",;:"else".");W=[]
+def phones(W):
+ r=[]
+ for j,w in enumerate(W):
+  p=read(w)
+  if not p:continue
+  v=[i for i,c in enumerate(p)if c in V];k=next((i for i in v if"@"!=p[i]),v[0]if v else 0);q=p in WK
+  for i,c in enumerate(p):s=abs(k-i)<=2 and"@"!=p[k]and all(abs(x-i)+.3*(x<i)>=abs(k-i)+.3*(k<i)for x in v[:4]);r+=[(P.index(c),(i==0)-.5,(i+1==len(p))-.5,s-.5,j==len(W)-1,q,i==k,j)]
+ return r
+def _d(s):return[ord(c)-1-(c>"\n")-(c>"\r")-(c>'"')-(c>"\\")for c in s]
+def _u(d,f,o,S):
+ F,i,L=[],0,[]
+ while i<len(f):
+  x=f[i];i+=1
+  if x>109:x=(x-110)*123+f[i]+110;i+=1
+  F+=[x]
+ for k,n in enumerate(F):L+=[(k-o,n,len(L))]*n
+ q,t=0,iter(d)
+ def R(m):
+  nonlocal q;r=[]
+  for _ in range(m):
+   while q<1<<24:q=q*123+next(t)
+   b,p=divmod(q,4096);v,n,a=L[p];q=b*n+p-a;r+=[v]
+  return r
+ return[[R(n)for _ in range(m)]for m,n in S]
+A,=_u(_d("^bx1qXWmB[0BMUp!Y:;1! `KX7Yge?Qo5w>o96WB5[ozMk]tQi70=FX>'(HDZ:rVPusm_aw;[*>4(	@[5?X[%cjm1g3	d1>`Qr4,up9Sfxl;k9)SmcT5T@9TGDr7!ZBm;JcgYLon'pMR8|X*|;qrHE=_QK'+QX120f}m^z1+wd&+PiAF6rk2ut~5x#$h?p	dlP*z3a=+yz]kYjnpibny%J<M=a~vt8S8kL|xJ-feybCS8#'uI#j	gtcaHIpohusVE_/,*zT_ !IY.jXmIKc{W.@b)6)yc}4[$YeSc0'H){$z+8!WW>]7*3B<xN>-/o}1=C6KJS@Fh0$<,TbS:1A6O6	l4bOILl*ygQ{:#FTna;}hQ5Q,~y3'~l9|4FYQ1`439 OcVeS`3X:{PEBalC#/pu 	?H+om[^_@OGw+f[_(Xk@ZjWw.rWpd74	KJqVO5=@~	0(]ie2MD!Y;SZ$bw 2[ZGY(rIIXk%VvY$@4%WA]OT/.IgIbb('N.A{9%#aJ^t>*;o$K5R3?PH/kjnjv3wEGMfq{q$zVGVDe^*'!1sQ@hcrfPS`SK~;NxM'37|8>brhX<xA3k+{t6wTl|:74d AR9T9nzu;}*RzY#pB/G?5Jsiu7&qb9W'7ri).ER/(23M?JvHhJ+24`yNRQ$oLY)iv'X_jxP.zH1yDgd},u!MMyMi6#L8+cp|<_X'^#AWcrS*8uQc7eT>)u1u1UkqW8d)hi-<$y18pXq~3:Wo^	&oWeC4rI*@g,IY~Kd&m#:iZUgN1dnQz:GCKOc_}7tf+j7@2TkS<0OB6.,Ym2of=x-<=!(l.A<&f/g0rHQjdY}#Kn8H3~d1kh)>)_>A^>ol_t=}!zZ(yQ^[NZ6cejo=QXNP/,;fP2teyx~$XdM<H. DfEy.ZdUR{odp=FL}{%yd^n<~'Ftl$cms{A'MAkhLe^&l@ ,nXiPQhBKWe:?jl$nrvp5625eS,wV#$l/46}+!tbOD_bW%$~%%|Av0i`re+vH7w-]ZkrE:'~;O_3C`X9vtf;Pc`<Hv})O'Q,wX!#eb;}:PDxSjWsv3NLL}o3`2+y7P1<nn]|+Go*~cl7ljt_ke^;!.V'l `lzC9M|=z4OdNHDP<'xOg7(W*qA= CJcLJeMz>{6A:`>o*.=Sf&{0lZ7>4Tike3J@jv,pO8aocpW^-_SQiy&z6ueW[dK&=7%6zLK?O<4OG$U=Ywvij?Kw/X))@@H=jeLB#-OZs?-1pb<( kR/m`P[fC|X 4,3hXix~q|MD:f:EO(%BCbgQe+`qh+w[+Ivy^-z|}XJ+t	+kUvE[~.{c`eFM4|@l'ynS5Gt`A]I^7M`Dp$m,L:-Tm?b%7+=BQ<	SZSTTk<yfV0KWi?!0TUo(fAK[	GzZ:sZR0?a<;A:awPmp7&r]K4Y8]}kjR%|K[*MWz,X=8]tI>%zD6D8VnI0Fo}HXmJ[Uh(g}:u:vhJ3h<iTfTTZ%=sWpp.-rlg+W#l;L.7::Je<R_K[/)y&HsUyF!qdkE(Fgh*Mi([|O3ON'w2k)	)aKH.*8TVV* $[4{HkC.i7Z#&x;|MY+<1+'FZZ>r'sE~m;Bh}_Mb$'k}62xUo},y8HR3;To~re0mL>v[fda['8mOl4>LGES*]><v+Gnc,c}>.)! fFA('Gdy*zF&ZlL?ryt0neMfdktJ#0J8XI$8!vl/6DT:!768jmjgd#qUK(bnTLU6N:EmX|LVwd,-4Hz&G@S@qt@<4u7Nk<t	kJuOq	^~Q 40pjF$=O8jARhslSwCA%xz'HS6C^[Wwd%g-Vk>g,Jj##*dPH7Gl7v;wT:kf5dZftRQ+xnB4rY^@%6r;Pd7$!>p-PT[V4!1L14W(+E=0GMc(1U0xAP6Hn.`7A*dXapu>]=CIQ~QF%	ryeqU:FZ}fFlL|qCK(93U2]X|.]DChy	4nMe#6vY	l]W4&K!O,B_2,&~7H%`MsPQJF{S! w;3{4AU7#_%p`MEGt,J9x%67`+p3sgbzq[	ft_[0g8D=s*f;H#DLrIJK0[k#fm)	nr?>IV@D<i0PqqT5]_Ca%%b)wp.nY(zDt'Z=Cg%!o;TPA|h)](@E5=VY+>R$Tf83vv}-@m@k8.RVR{/b8!E#oB;cfG29bb)noMXHe'VM~kiCg-mU=d|r5%%a'y/	Vs`iOl&U=8.r.N+.uED=n	]26Q+(P4%)RzR	M:iCy!]4hgmI;dM}XC~SOB^;{;a`j6	<g4gGN{93$&S47Jm?KYck+(=VzC	Dt:5!}Kx3E~E+rbk/kh5Ja}!f!i12rTzK8%!Hy5w^$oo(K+|1K[l(mas;UNj~, `i2>S%@BRna:1dkCc~]n S.8x!vf0/:h)1sJo<PYCt|[e:8b-|5]TZzIV*8 LqV8xO(L}B	?EMo^_($jB20liBQ'k_|sdswp*]X%7~~)N,}Y<3,zj#%	JAK<Ln<e/&1i(aP9~<kI8ghI3HiaZi#^DF3RCVrC;hV_8,7&hD>KC0IfQV+fiA']=9S167&a9%t&V2:k7:1*ZCL7KPW-Zms_Lt371](9+}x*`<Uwq#$ Un76LD[ahl!JVBMhCKJN`-cZ=bsdBhguXTj$Xm|tB,LsOnH*|dL$FE ;e8:=@Rbja5Jn)r}e<2L-D*{nj`0Y&kR70Q0{9W.P	flF?jubg )Ef[LEtY[#V5|`ms,19ps,eZ=,x=iDv94Zr1O>3uYbz-UG]>3wifFAT&dIfVuo_sn:NDM;iq?]E{?=	P 1HebeP2Jh0+IU*m@]dv)`U	K$B]T1{LV_S-}/UawHCU}A#jZemy!?XAU#zs8;iYe&K3?pag^MICu6Erh`&T#FZ=,d5lo=/0O'' V!l(4:3GsysXK(KuUHrLi_^j|/-72$a31q|eLbEByGiT*%SBf%^HOKJ:S#]#9j/rOJ7K|=l.I@9I#VUwxnNV:Z1?BCx.QUfqsY^2na>rSERl-la8XoO7vVOJ.9fA1	gw@Mm.U97LLJO &hJil3qbv{tj2r# (b[N9z{]S,;P!v,kLTM<E/SL1C;N=dXKm2pDzh:=t2_{P/as!VvmY4W3)+?qd*^;q,[j1cZFL{jD,:[jsY	g1G%/mqMz1xPbd,||Y6SrJ,5Y+>;=ACOQ5FT;s,n_ (jn2S2^F)/o>;0=@q8W-foovz6~|F)`Z=m$4c('u1z}H_L1H2{n#)C{54Z[9ielXOQx9[Mmj[uCd('u|	FTIyKf|$k3T4*c:~p4)gqq>/fJC=Q`;1T<ByG|1tMi3wxbHSs)NyeBn99AUJU2S<oT[,fOF_<cvoYbLMXa(JJ]SuB#usZrz~=y_=~JN;hi&?PQ.$}_DJW4jtZ21[h*bP5,x{/	yVjxBa8%s|l.Uz>zI+P#|SCq34Q~^rUN&_feIi6HX',p^0d3EOl7_6X@nt5F(ckDy!W_m8LE!!S!q	u=~W^MU_IAO z:ZIV&FdT6#fvw|b$&'d0/w@h/&mB#sL^5HV@c)kf1Is!Qt_[1ib*TRA]u?dTQC(W}QeQac|Z*`5vuL2V"),_d("(Ls3t1u[w<x7wuot4s&N "),15,((215,44),))
+U,O,H=_u(_d("*+8)|_rJ-ThV/:&5w#ice(u;P4C:%t`Dw5}V,'u,HN>=^git}[<Uc)ASb~n]2/D4)VMzf^k4J>f;A,TA9(C{^ {nLZ`jRYVAb:]D!d/~B	o)0S!GKvI8Uw|af,FXn7)shN@	HO{K?Xw]p{wdK	Rxj3tN^>}N$C/hJ(#8$fBlt2XSU>Yr3S>A0Yr=ee'+EVOQ;W?i9 C11_;xy6#j/| GM+Ar&R;0Hxlw,Mlx!X.-OfI;090>96FFM@2<[XmSCqk1O0Z	Gl6;=<VrJY0#geD_cde#o&I3`;t}(HtpS@l'xMG#J5`(?(~=T:%PXuFy)Q*SUfXdIcg!'k/gB4.EowHL&me4DC(]=bq|@ZUZ-U_Uea;>KgGtB%>7k0ArY+UZ&Df$K>jOhcj?p]	zAL^#'AbWB`e<l<oqJk4hA]k *{n^nhD&sX&t~4hE{uz	o(rv-(l@>B}.ZAMB:21_^>#B)Y![q_?}	r	'<9h#eow2Beq-~=C7	YqHC+1CuSB	k]meq]/pFPl-	_LhyJf56D)2LJBUZ'0h|3W@UE9DqyDfvJ0]c!PV:Pb9}P]%b#Sq:U&xHJb)-?50;-xM&3	&(d)QA)ZCH,QdGM9tFD=[kt~f;`Nknxu*IVprwvCP!W;|Ck3dFmQbxtxhbI c'M<44T|$% 1hkT]{=&5'j%;<2Q`3[~G/1=dsz^ DaY197bNlNp61'WXs{|Sw=4:Ie!v jF%	&JDo;-ld1_?v1PLlim(ifZ^|^zhf;;q&FWBn%<J/a->gY[x <B0c+fn}R)	|M.5Ff:Kw/tQ-zTn&1oUh~	lyt`rK6KxC^IU*po$>UMEC/'~Y*=y(!5dDl=m+0=^P;62v-V1Vku>n&IOfeP']K>ZLlSf`m	5[,sTzLZ>Y:HM*G.$B',58XZ5[N5lq;>/2NznPk#3Mh|$xHaF9__l}LDHHruU=Ql-J*M0+1[tE2 ,fNkfFW4/Kg8Zk7n,V@W 4QT>NZ}6<NvxvU+v,[	ph)_a5ypeGZd}jEp_)@fjZ+O(EZE2KrrzA*a[?%B2*0@wuHcE'@}+L{ f6{U.F0um~}d%	%q,b~.aN/;m`w%qUXN$UsM5WI0(9M'/Y@*xgBXdKK[ox<+6=Ob!>$j	{8n1}u9Qo!3cr$j8GbU(HG?9,]5+D	`Ql>YWq?qHUu`SMp<mK';. 	'-&}!q-&&t-3'=-=)@		/lp@~*_|D(E#N}0)K!QiCvv .Cm],q%LJ y_'6gV6;W+m(}@/}OFJ6xytWJed2}HGqnBho9H+(JtdTnI:KO*i;C:%e$hl{j+x3+=b%;e>3XkEfP5W==e	}=yGdSP;DpU9ka,xRno}kxfaC`H?' 9&nuK/~LZ7kNQ=/=Od<ezYWFNB0T=-/Q,{hS5T~*+AC[D{'l]5nATGu@(:(X].*}c>80^0)XG;3]DXYf@A!UjoRZ;W_Tg 62738WfO[;epmIV$/)d$2e5Y+dE*vxrb[h+[_+Xz}LTFF#@z<^mJ6tp+rm=&3t	dbSJOaq|HtN@g`q=9wecm)9v|/v_v!@!)l&sXXA5+:DMfq,o7QpKF/h$hBz:h|Dbx#]=B#plI!v@k	h:E+R3B[Z_GcY|Cn(OR;$ ?]K7*VZzwif8e~8e5zkNl[JY.U*s-]-w,P|Mf<^k^FjwN gr`fNL:hj{vMb8j.QaQ5pu8  QU~|t2#,W7h,IPi&G9*		{RQJm)7G7aeax`sQ0f%T<3&lONF=u@b H{K*QmptG.&<&7sP4 c2[h4':z;Li3hX:L*oh_UYc^%v{%!A@[`f(jMRe1cf@j0 ,t1M6@G6@}uL,#zkv.okbO@tJ:^#3,fe0(^p.bFWv|R34h4)$Fd:t-[ba<n',@T4N,>x([{os|BtNNrs+kODYBud1@_G$@``0$W>5belz,ydQ~KdV6UT=j2v/F{+ o'6d0tSFfM&-EgnSwAp=KY[&B5|cy)r2o	uT/6hA7uvIfat<c.1o94T%*'5_:muO7cUJt4SnYqgUu:pz{86 )bLp3N:yZvSo2g5J]=@_i h]T>U=Z	CPVb.y:(8sz<n92jO9k*6BU,4}b>5q2{epVn]*A	)%s5>_ar~!1 8&EqI{=4J M/T$e+eXt9x mNA1e|Q_yhpo9~3H-s3%N*1 |OUmm'OH>+-&z!?oH<zx^h|yJf=b+}hy,H@4E&nQ:= :TMGr2lriHX)>8J*n]}^l?:p:Yy_|/rP2dt<-^#>'!VC<*2=Z7U!3=7aAT!b^`TiF>B%X/xceA%hSXA 	uI(T	v4p`!}Z!G37#O^tv5_K-'}=,MHc3'HCD.J0JZ_antw{<@H{di|'<Y.az!=^BJ<q~yaoMK|_aP}%2BI}/7E>%S.%~Hhf!0x2@SIZ}XqSOKq# 1ev4uTobx2iHTp,Rq5mK(_Sh$5 EXuS1 ch:*DzS0qyt%,O[k`|M6gEX@C.W53Jf	/$xW~O=5zbTZ.St`hkLaD!sss.s`2Xj|	rP`q<8|=xbH;&qDW!6Q S^tq9CCX!5hmZm?9!:X8z#C'+=VT${B1_F	+A1Abh~7p:KX<UJFn oN2+d.Oy({}[CK,ed#CE.nzNhLy_5X.BODWm /Uvk/IbV.0[s7k7rO;|-oUPUmqof[:[F#W~v1c&o|`D^6/F.eA(>gaNGQq0Ph.'Aq1?;oYiHGwQ6Y|I4Jbcd5kJ^?I	e;2z*bKt{<LuXyK3 (=z`B(ZANbdvH2iXF$R+>*3Kd,ox_X2Q"),_d("(6RssAtttTu<v0u$tUt,t	sms(a2%"),24,((40,44),(41,40),(144,18)))
+_b=_d("JgNxKlEUA6<a6=2)1p2&1}1j1M08.C,B*}*<*+,f-,-r.-K+0(]&K%$>$^%U'{(!+@Wm");BIAS=[((_b[i]*123+_b[i+1])-12000)/1000 for i in range(0,80,2)]
+def _o(x,y):return sum(a*b for a,b in zip(x,y))
+def _t(x):return 2/(1+2.718281828**(-2*x))-1
+def _p(W,u):
+ Q,S,Y,B=phones(W),[],[],[]
+ for i,(c,b,e,s,L,w,p,j)in enumerate(Q):
+  l=Q[i-1][0]if i else 0;d=len(Q)-1-i;r=Q[i+1][0]if d else 0;q="?"==u
+  g=(b,e,s,L,w,p,j==0,i/len(Q)-.5,1/(1+i*.4),1/(1+d*.4),d<3,q,q/(1+d*.3),P[c]in V,1)
+  h=[_t((x+y+z+_o(g,t))/16)for x,y,z,*t in zip(H[c],H[42+l],H[84+r],*H[126:-3])]
+  D,a,v=[_o(h,k)/16 for k in H[-3:]];n=max(6,min(46,round(22.*2**(D/1.7)*(1-.08*w))));S+=[(l,c,r,b,e,s,n,w)]
+  if p and not w:B+=[(len(Y)+n*.47,(1j**(j*1.38)).real)]
+  Y.extend(a+(v-a)*((k+.5)/n-.26)*2 for k in range(n))
+ Z=len(Y)
+ for _ in 0,1,2:x=Y[:1]*6+Y+Y[-1:]*6;Y=[sum(x[j:j+13])/13 for j in range(Z)]
+ for j,y in B:
+  for k in range(max(0,int(j)-55),min(Z,int(j)+56)):Y[k]+=(.1+.22*y)*2.71828**(-((k-j)/24)**2)
+ return S,Y
+def _m(l,c,r,b,e,s,d,t):
+ h=[_t((x+y*t+w*t*t+u*(1-t)**2/4+v*(1+t)**2/4+.65*(b*a+e*f+s*g)+d*m+j)*.16)for x,y,w,u,v,a,f,g,m,j in zip(A[c],A[42+c],A[84+c],A[126+l],A[168+r],*A[210:])]
+ h=[_t(_o(r,h)*.1)for r in U];return[_o(r,h)*.12 for r in O]
+def _s(c,o):
+ v=0 if c in"sSf"else min(1,max(0,o[0]/7+.5));x=[a+b for a,b in zip(o[1:],BIAS)];y=x[:1]*4+x+x[-1:]*4;x=[a+.2*(a-sum(y[i:i+9])/9)for i,a in enumerate(x)]
+ if c in"sSf":x=[a+.18 for a in x]
+ return v,x,(sum(4**a for a in x)**.5+.3)**(-.12)
+def frames(T):
+ Z=(133.6,0,None,0);yield from[Z]*18;F=0
+ for W,u in phrases(T):
+  F=1;S,Y=_p(W,u);i=0
+  for l,c,r,b,e,s,n,w in S:
+   g,j=n/22.,0
+   while g<.7:g*=2;j-=1
+   while g>1.4:g/=2;j+=1
+   d=.46*(j+2.88539*(g-1)/(g+1))
+   for k in range(n):
+    t=(k+.5)/n;L=len(Y)-i;f=133.6+Y[i]*25.1+3.5*(1j**(i*.036)).imag+max(0,1-L/65)**1.6*(36 if"?"==u else 14 if","==u else-10);v,x,M=_s(P[c],_m(l,c,r,b,e,s,d,t*2-1));M*=(.92+.12*(1j**(i*.029)).imag**2)*(1-.12*w+.05*Y[i]+.06*s);yield min(264,max(69,f)),v,x,M*(1-.5*max(0,1-L/28)**2);i+=1
+  yield from[Z]*(28 if","==u else 50)
+ if not F:raise ValueError("expected Gujarati or Latin text")
+_R=[int(f"{i:08b}"[::-1],2)for i in range(256)]
+_G=[[1j**(i*2/n)for i in range(n)]for n in(1,2,4,8,16,32,64,128)]
+_W=[(1j**(i/128)).imag for i in range(256)]
+def _F(x):
+ y=[x[i]for i in _R]
+ for r in _G:
+  n=len(r)
+  for j in range(0,256,2*n):
+   for i,z in enumerate(r,j):a,b=y[i],z*y[i+n];y[i],y[i+n]=a+b,a-b
+ return y
+_E=[*range(0,3201,100),3500,3800,4150,4600,5200,5900,6700,7600,8000];_B,_i=[],0
+for _j in range(129):
+ _f=16000*_j/256
+ while _E[_i+1]<_f:_i+=1
+ _a=(_f-_E[_i])/(_E[_i+1]-_E[_i]);_B+=[(_i,1-_a,_a,.998-min(.31,.3*(_f/3500)**2)-.54*min(1,(_f/4800)**2))]
+def speak(T):
+ z,p,s,w,y,B,O=123,0,1,[0j]*128,[0.]*256,[],bytearray()
+ for f,v,x,r in frames(T):
+  B=(B+[(f,v,x,r)])[-4:]
+  for _ in range(80):
+   z=z*48271%2147483647;w+=[(z/1073741824-1)*1.73205j];p+=f/16000
+   if p>=s:p-=s;s=1+.008*(z/1073741824-1);t=p*16000/f;a=(16000/f)**.5*(.9+.2*z/2147483648);w[-1]+=a*(1-t);w[-2]+=a*t
+  if len(B)<3:continue
+  _,v,x,r=B[-3]
+  if x:
+   X=[a*.28+b*.44+c*.28 for a,b,c in zip(B[0][2]or x,x,B[-2][2]or x)];X=[X[0]-2]+X+[X[-1]-1.6];g=[X[i]*l+X[i+1]*h for i,l,h,_ in _B];c=_F(g+g[-2:0:-1]);e=_F([c[0]/256]+[m.real/128 for m in c[1:128]]+[c[128]/256]+[0]*127);S=_F([a*b for a,b in zip(_W,w)]);D=[0]
+   for i in range(1,129):a,b=S[i],S[-i].conjugate();q=_B[i][3]*v**.73;D+=[((a+b)*q**.5-1j*(a-b)*(1-q)**.5)*2**e[i]]
+   C=_F(D+[h.conjugate()for h in D[-2:0:-1]])
+   for i,a in enumerate(_W):y[i]+=a*C[-i].real*r*80/256**2
+  for a in y[:80]:a*=1.74;a=min(.995,max(-.995,a/(1+.18*a*a)));O+=int(a*31700).to_bytes(2,"little",signed=1)
+  y=y[80:]+[0.]*80;w=w[80:]
+ return bytes(O)
+def save(p):
+ u=lambda n:n.to_bytes(4,"little");H=b"RIFF"+u(len(p)+36)+b"WAVEfmt "+u(16)+b"\x01\0\x01\0"+u(16000)+u(32000)+b"\x02\0\x10\0data"+u(len(p));i=0
+ while 1:
+  N="gujju_male_voice"+(str(i)if i else"")+".wav"
   try:
-    with open(0,"rb",closefd=False) as stdin:
-      text = input("> ") if stdin.isatty() else stdin.read().decode()
-    print(save(speak(text)))
-  except (ValueError,EOFError) as error:
-    raise SystemExit(str(error) or "expected Gujarati or Latin text")
+   with open(N,"xb")as f:f.write(H);f.write(p);return N
+  except FileExistsError:i+=1
+if"__main__"==__name__:
+ try:
+  with open(0,"rb",closefd=0)as s:t=input("> ")if s.isatty()else s.read().decode()
+  print(save(speak(t)))
+ except(ValueError,EOFError)as e:raise SystemExit(str(e)or"expected Gujarati or Latin text")

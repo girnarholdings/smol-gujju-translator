@@ -1,0 +1,831 @@
+{
+  "student_model_dir": "/home/antigravity/smol-gujju-translator/models/ultra_smol",
+  "footprint": {
+    "taste_kb_bytes": 14732,
+    "tutor_py_bytes": 41051,
+    "init_py_bytes": 411,
+    "active_runtime_bytes": 56194,
+    "active_runtime_kib": 54.88
+  },
+  "bench_30": {
+    "stages": {
+      "stage_0": {
+        "name": "Stage 0: Raw Baseline Student (beam=3, len_penalty=1.0)",
+        "chrf_pp_all": 58.95,
+        "chrf_pp_gu2en": 58.84,
+        "chrf_pp_en2gu": 59.13,
+        "taste_pass_rate": "20/30 (66.7%)",
+        "taste_passes": 20,
+        "calque_trap_hits": 7,
+        "avg_ms": 264.1
+      },
+      "stage_1": {
+        "name": "Stage 1: + N-best Beam Fix, Rep-Penalty & Teacher Log-Prior",
+        "chrf_pp_all": 59.43,
+        "chrf_pp_gu2en": 59.38,
+        "chrf_pp_en2gu": 59.5,
+        "taste_pass_rate": "20/30 (66.7%)",
+        "taste_passes": 20,
+        "calque_trap_hits": 7,
+        "avg_ms": 363.2
+      },
+      "stage_2": {
+        "name": "Stage 2: + Orthography, Spoken Numbers (19-99) & Gujlish Transducer",
+        "chrf_pp_all": 60.62,
+        "chrf_pp_gu2en": 61.37,
+        "chrf_pp_en2gu": 59.5,
+        "taste_pass_rate": "20/30 (66.7%)",
+        "taste_passes": 20,
+        "calque_trap_hits": 7,
+        "avg_ms": 344.2
+      },
+      "stage_3": {
+        "name": "Stage 3: + Cultural, Culinary & Kinship Span Grounding",
+        "chrf_pp_all": 64.68,
+        "chrf_pp_gu2en": 67.57,
+        "chrf_pp_en2gu": 60.35,
+        "taste_pass_rate": "22/30 (73.3%)",
+        "taste_passes": 22,
+        "calque_trap_hits": 7,
+        "avg_ms": 317.6
+      },
+      "stage_4": {
+        "name": "Stage 4: + Compositional Idiom Grammar & Gu Morphosyntax Repair",
+        "chrf_pp_all": 72.08,
+        "chrf_pp_gu2en": 74.65,
+        "chrf_pp_en2gu": 68.21,
+        "taste_pass_rate": "30/30 (100.0%)",
+        "taste_passes": 30,
+        "calque_trap_hits": 0,
+        "avg_ms": 321.5
+      }
+    },
+    "teachers": {
+      "Paar-en-gu (Apache-2.0, 17.7 MB int8, En->Gu only)": {
+        "chrf_pp_en2gu": 62.47,
+        "calque_trap_hits_en2gu": 1,
+        "avg_ms": 70.7
+      },
+      "IndicTrans2-dist-200M (MIT, 235 MB int8, Gu->En)": {
+        "chrf_pp_gu2en": 59.31,
+        "calque_trap_hits_gu2en": 2,
+        "avg_ms": 131.5
+      }
+    },
+    "items": [
+      {
+        "id": "B01",
+        "category": "greetings",
+        "dir": "gu->en",
+        "src": "કેમ છો મોટા ભાઈ?",
+        "ref": "How are you, big brother?",
+        "stage0": "Why are you older brother?",
+        "stage0_chrf": 50.41,
+        "stage0_traps": [
+          "why are you"
+        ],
+        "stage4": "How are you big brother?",
+        "stage4_chrf": 80.34,
+        "stage4_traps": [],
+        "it2_200m_teacher": "How are you big brother ?"
+      },
+      {
+        "id": "B02",
+        "category": "greetings",
+        "dir": "gu->en",
+        "src": "હું એકદમ મજામાં છું, તમે કેમ છો?",
+        "ref": "I am doing great, how are you?",
+        "stage0": "I'm absolutely fun, why are you?",
+        "stage0_chrf": 34.18,
+        "stage0_traps": [
+          "why are you"
+        ],
+        "stage4": "I'm very good, how are you?",
+        "stage4_chrf": 54.36,
+        "stage4_traps": [],
+        "it2_200m_teacher": "I 'm so excited about how you 're doing ."
+      },
+      {
+        "id": "B03",
+        "category": "greetings",
+        "dir": "gu->en",
+        "src": "જય શ્રી કૃષ્ણ! આવો આવો, ઘરમાં બેસો અને પાણી પીઓ.",
+        "ref": "Jai Shri Krishna! Please come in, sit inside the house and have some water.",
+        "stage0": "Jai Sri Krishna! Come, sit at home and drink water.",
+        "stage0_chrf": 55.99,
+        "stage0_traps": [],
+        "stage4": "Jai Shri Krishna! Come, sit at home and drink water.",
+        "stage4_chrf": 58.33,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Jai Shri Krishna , come , sit at home and drink water ."
+      },
+      {
+        "id": "B04",
+        "category": "idioms",
+        "dir": "gu->en",
+        "src": "મને બહુ જ ઊંઘ આવે છે, ઘરે ક્યારે પહોંચીશું?",
+        "ref": "I am feeling very sleepy, when will we reach home?",
+        "stage0": "I get a lot of sleep, when will we get home?",
+        "stage0_chrf": 65.24,
+        "stage0_traps": [
+          "get a lot of sleep"
+        ],
+        "stage4": "I feel very sleepy, when will we get home?",
+        "stage4_chrf": 83.79,
+        "stage4_traps": [],
+        "it2_200m_teacher": "I sleep a lot and when will I get home ?"
+      },
+      {
+        "id": "B05",
+        "category": "idioms",
+        "dir": "gu->en",
+        "src": "મને કકડીને ભૂખ લાગી છે, ચાલો જલ્દી જમી લઈએ.",
+        "ref": "I am starving, let's eat quickly.",
+        "stage0": "I'm feeling hungry, let's eat quickly.",
+        "stage0_chrf": 62.43,
+        "stage0_traps": [],
+        "stage4": "I am starving, let's eat soon.",
+        "stage4_chrf": 74.03,
+        "stage4_traps": [],
+        "it2_200m_teacher": "I 'm hungry for cucumber , let 's eat soon ."
+      },
+      {
+        "id": "B06",
+        "category": "idioms",
+        "dir": "gu->en",
+        "src": "જરાય ચિંતા ના કરો, બધું સારું થઈ જશે.",
+        "ref": "Don't worry at all, everything will turn out fine.",
+        "stage0": "Don't worry at all, everything will be fine.",
+        "stage0_chrf": 88.79,
+        "stage0_traps": [],
+        "stage4": "Don't worry at all, everything will be fine.",
+        "stage4_chrf": 88.79,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Don 't worry , everything will be fine ."
+      },
+      {
+        "id": "B07",
+        "category": "food",
+        "dir": "gu->en",
+        "src": "ચાલો ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ.",
+        "ref": "Let's go have piping hot tea and ganthiya.",
+        "stage0": "Let's eat hot tea and tumors.",
+        "stage0_chrf": 42.37,
+        "stage0_traps": [
+          "tumors",
+          "eat hot tea"
+        ],
+        "stage4": "Let's go have piping hot tea and ganthiya.",
+        "stage4_chrf": 100.0,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Let 's go have hot tea and gummy ."
+      },
+      {
+        "id": "B08",
+        "category": "food",
+        "dir": "gu->en",
+        "src": "રવિવારે સવારે ફાફડા-જલેબી અને ખમણ ઢોકળા ખાવાની મજા જ અલગ છે.",
+        "ref": "Eating fafda-jalebi and khaman dhokla on Sunday morning is a special joy.",
+        "stage0": "The joy of eating phafda-jlebi and barley on Sunday morning is different.",
+        "stage0_chrf": 45.32,
+        "stage0_traps": [],
+        "stage4": "Eating fafda-jalebi and khaman dhokla is a distinctive Sunday morning.",
+        "stage4_chrf": 71.84,
+        "stage4_traps": [],
+        "it2_200m_teacher": "The fun of eating pafda-jalebi and Khaman dhokla on Sunday mornings is different ."
+      },
+      {
+        "id": "B09",
+        "category": "food",
+        "dir": "gu->en",
+        "src": "મારી મમ્મીના હાથના થેપલા અને ઠંડી છાશ બહુ સ્વાદિષ્ટ લાગે છે.",
+        "ref": "My mom's homemade thepla and chilled buttermilk taste delicious.",
+        "stage0": "My mummy's hand palms and cold warmth look very delicious.",
+        "stage0_chrf": 29.96,
+        "stage0_traps": [],
+        "stage4": "My mother's homemade thepla and chilled buttermilk look very tasty.",
+        "stage4_chrf": 68.13,
+        "stage4_traps": [],
+        "it2_200m_teacher": "My mom 's handkerchief and cold buttermilk look very tasty ."
+      },
+      {
+        "id": "B10",
+        "category": "travel",
+        "dir": "gu->en",
+        "src": "નજીકનું રેલવે સ્ટેશન અહીંથી કેટલું દૂર છે?",
+        "ref": "How far is the nearest railway station from here?",
+        "stage0": "How far is the nearest railway station from here?",
+        "stage0_chrf": 100.0,
+        "stage0_traps": [],
+        "stage4": "How far is the nearest railway station from here?",
+        "stage4_chrf": 100.0,
+        "stage4_traps": [],
+        "it2_200m_teacher": "How far is the nearest railway station from here ?"
+      },
+      {
+        "id": "B11",
+        "category": "travel",
+        "dir": "gu->en",
+        "src": "રિક્ષાવાળા ભાઈ, કાલુપુર સ્ટેશન જવું છે, કેટલા રૂપિયા લેશો?",
+        "ref": "Auto driver brother, I need to go to Kalupur station, how much will you charge?",
+        "stage0": "Brother with rickshaws, have to go to Kalupur station, how much money will you charge?",
+        "stage0_chrf": 66.75,
+        "stage0_traps": [],
+        "stage4": "Brother with rickshaws, have to go to Kalupur station, how much do you charge?",
+        "stage4_chrf": 62.0,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Brother with rickshaw : How much to go to Kalupur station ?"
+      },
+      {
+        "id": "B12",
+        "category": "travel",
+        "dir": "gu->en",
+        "src": "અમદાવાદ જવાની છેલ્લી બસ કેટલા વાગ્યે ઉપડશે?",
+        "ref": "What time will the last bus to Ahmedabad depart?",
+        "stage0": "What time does the last bus go to Ahmedabad get the last time?",
+        "stage0_chrf": 62.26,
+        "stage0_traps": [],
+        "stage4": "What time does the last bus to depart in Ahmedabad?",
+        "stage4_chrf": 66.04,
+        "stage4_traps": [],
+        "it2_200m_teacher": "what time does the last bus leave for ahmedabad"
+      },
+      {
+        "id": "B13",
+        "category": "family",
+        "dir": "gu->en",
+        "src": "મમ્મી, ચાલો આપણે આવતીકાલે ફિલ્મ જોવા જઈએ.",
+        "ref": "Mom, let's go watch a movie tomorrow.",
+        "stage0": "Mom, let's go to the movie tomorrow.",
+        "stage0_chrf": 75.2,
+        "stage0_traps": [],
+        "stage4": "Mom, let's go to the movie tomorrow.",
+        "stage4_chrf": 75.2,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Mommy , let 's go see a movie tomorrow ."
+      },
+      {
+        "id": "B14",
+        "category": "family",
+        "dir": "gu->en",
+        "src": "દાદા અને દાદી રોજ સાંજે બગીચામાં બેસીને વાતો કરે છે.",
+        "ref": "Grandpa and grandma sit in the garden every evening and chat.",
+        "stage0": "Dada and grandmother sit in the garden every evening and talk.",
+        "stage0_chrf": 70.14,
+        "stage0_traps": [],
+        "stage4": "Grandpa and grandma talk in the garden every evening.",
+        "stage4_chrf": 73.16,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Grandpa and Grandma sit and talk in the park every evening ."
+      },
+      {
+        "id": "B15",
+        "category": "family",
+        "dir": "gu->en",
+        "src": "ઘરે બધા કેમ છે? બા અને બાપુજીની તબિયત સારી છે ને?",
+        "ref": "How is everyone at home? Are grandma and grandpa in good health?",
+        "stage0": "Why everyone is at home? Bapu and Bapu are in good health?",
+        "stage0_chrf": 49.47,
+        "stage0_traps": [],
+        "stage4": "How is everyone at home? Grandma and Grandpa's health is fine?",
+        "stage4_chrf": 63.43,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Why is everyone at home ?"
+      },
+      {
+        "id": "B16",
+        "category": "colloquial",
+        "dir": "gu->en",
+        "src": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછરી જશે.",
+        "ref": "The monsoon will surely come and at least one tree will grow.",
+        "stage0": "The monsoon will definitely arrive and one tree will grow.",
+        "stage0_chrf": 86.39,
+        "stage0_traps": [],
+        "stage4": "The monsoon will definitely arrive and one tree will grow.",
+        "stage4_chrf": 86.39,
+        "stage4_traps": [],
+        "it2_200m_teacher": "The monsoon will definitely come and a tree will grow ."
+      },
+      {
+        "id": "B17",
+        "category": "colloquial",
+        "dir": "gu->en",
+        "src": "અરે યાર, આજે ઓફિસમાં બહુ કામ છે પણ સાંજે પાક્કું મળીએ!",
+        "ref": "Hey buddy, there is a lot of work at the office today, but let's definitely meet in the evening!",
+        "stage0": "Hey yaar, there's a lot of work in the office today, but let's find it in the evening!",
+        "stage0_chrf": 64.97,
+        "stage0_traps": [],
+        "stage4": "Hey yaar, there's a lot of work in the office today but let us definitely meet in the evening!",
+        "stage4_chrf": 72.17,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Hey man , there 's a lot of work in the office today , but we 'll meet in the evening ."
+      },
+      {
+        "id": "B18",
+        "category": "colloquial",
+        "dir": "gu->en",
+        "src": "Kem cho mota bhai, chalo garma garam cha piva jaiye!",
+        "ref": "How are you, big brother, let's go drink piping hot tea!",
+        "stage0": "Kem cho mota bhai, chalo garma cha piva jaie!",
+        "stage0_chrf": 9.2,
+        "stage0_traps": [
+          "kem cho"
+        ],
+        "stage4": "How are you big brother, let's go to drink warm tea!",
+        "stage4_chrf": 65.78,
+        "stage4_traps": [],
+        "it2_200m_teacher": "Kem cho mota bhai and chalo garma garam cha piva jaiye ."
+      },
+      {
+        "id": "B19",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "How are you doing today? When will we reach home?",
+        "ref": "આજે તમે કેમ છો? આપણે ઘરે ક્યારે પહોંચીશું?",
+        "stage0": "તમે આજે કેવી રીતે કરી રહ્યા છો? અમે ઘરે ક્યારે પહોંચશું?",
+        "stage0_chrf": 56.98,
+        "stage0_traps": [],
+        "stage4": "આજે તમે કેમ છો? અમે ક્યારે ઘરે પહોંચીશું?",
+        "stage4_chrf": 74.54,
+        "stage4_traps": [],
+        "paar_teacher": "તમે આજે કેવી રીતે કરી રહ્યા છો? આપણે ઘરે ક્યારે પહોંચીશું?"
+      },
+      {
+        "id": "B20",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "I am very sleepy, let us go drink hot tea.",
+        "ref": "મને બહુ ઊંઘ આવે છે, ચાલો ગરમ ચા પીવા જઈએ.",
+        "stage0": "હું ખૂબ ઊંઘી છું, ચાલો ગરમ ચા પીએ.",
+        "stage0_chrf": 48.82,
+        "stage0_traps": [
+          "હું ખૂબ ઊંઘી છું"
+        ],
+        "stage4": "મને બહુ ઊંઘ આવે છે, ચાલો ગરમ ચા પીએ.",
+        "stage4_chrf": 82.43,
+        "stage4_traps": [],
+        "paar_teacher": "હું ખૂબ જ ઊંઘી રહ્યો છું, ચાલો આપણે ગરમ ચા પીએ."
+      },
+      {
+        "id": "B21",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "The rain has stopped, and the sun is coming out again.",
+        "ref": "વરસાદ બંધ થઈ ગયો છે, અને સૂર્ય ફરીથી બહાર આવી રહ્યો છે.",
+        "stage0": "વરસાદ બંધ થઈ ગયો છે અને સૂર્ય ફરીથી બહાર આવી રહ્યું છે.",
+        "stage0_chrf": 82.69,
+        "stage0_traps": [
+          "સૂર્ય ફરીથી બહાર આવી રહ્યું છે"
+        ],
+        "stage4": "વરસાદ બંધ થઈ ગયો છે, અને સૂર્ય ફરીથી બહાર આવી રહ્યો છે.",
+        "stage4_chrf": 100.0,
+        "stage4_traps": [],
+        "paar_teacher": "વરસાદ બંધ થઈ ગયો છે અને સૂર્ય ફરીથી બહાર આવી રહ્યો છે."
+      },
+      {
+        "id": "B22",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "How are you, big brother? Everything is fine at home.",
+        "ref": "કેમ છો મોટા ભાઈ? ઘરે બધું બરાબર છે.",
+        "stage0": "તમે કેવી રીતે છો, મોટા ભાઈ? ઘરમાં બધું સારું છે.",
+        "stage0_chrf": 58.74,
+        "stage0_traps": [],
+        "stage4": "તમે કેમ છો, મોટા ભાઈ? ઘરમાં બધું સારું છે.",
+        "stage4_chrf": 69.36,
+        "stage4_traps": [],
+        "paar_teacher": "તમે, મોટા ભાઈ કેવી રીતે છો? ઘરે બધું બરાબર છે."
+      },
+      {
+        "id": "B23",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "Let's go have hot tea and ganthiya for breakfast.",
+        "ref": "ચાલો નાસ્તામાં ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ.",
+        "stage0": "ચાલો ગરમ ચા અને નાસ્તા માટે ગંથિયા ખાય છે.",
+        "stage0_chrf": 55.25,
+        "stage0_traps": [],
+        "stage4": "ચાલો ગરમ ચા અને નાસ્તા માટે ગાંઠિયા ખાવા જઈએ.",
+        "stage4_chrf": 67.97,
+        "stage4_traps": [],
+        "paar_teacher": "ચાલો નાસ્તા માટે ગરમ ચા અને ગાંથિયામાં જઈએ."
+      },
+      {
+        "id": "B24",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "I am very hungry, what did mom cook for dinner today?",
+        "ref": "મને બહુ ભૂખ લાગી છે, આજે રાત્રે જમવામાં મમ્મીએ શું બનાવ્યું છે?",
+        "stage0": "મને ખૂબ જ ભૂખ લાગી છે, આજે રાત્રિભોજન માટે મમ્મી કયું કયું હતું?",
+        "stage0_chrf": 48.73,
+        "stage0_traps": [],
+        "stage4": "મને ખૂબ જ ભૂખ લાગી છે, આજે રાત્રિભોજન માટે મમ્મીએ શું કૂક કર્યું?",
+        "stage4_chrf": 54.3,
+        "stage4_traps": [],
+        "paar_teacher": "હું ખૂબ જ ભૂખ્યા છું, માતા આજે રાત્રિભોજન માટે શું રાંધતી હતી?"
+      },
+      {
+        "id": "B25",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "Where is the nearest railway station, and how much is the ticket?",
+        "ref": "નજીકનું રેલવે સ્ટેશન ક્યાં છે, અને ટિકિટના કેટલા રૂપિયા છે?",
+        "stage0": "નજીકનું રેલવે સ્ટેશન ક્યાં છે અને ટિકિટ કેટલી છે?",
+        "stage0_chrf": 66.53,
+        "stage0_traps": [],
+        "stage4": "નજીકનું રેલવે સ્ટેશન ક્યાં છે અને ટિકિટ કેટલી છે?",
+        "stage4_chrf": 66.53,
+        "stage4_traps": [],
+        "paar_teacher": "સૌથી નજીકનું રેલ્વે સ્ટેશન ક્યાં છે, અને ટિકિટ કેટલી છે?"
+      },
+      {
+        "id": "B26",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "Thank you very much! We really enjoyed the Gujarati food.",
+        "ref": "તમારો ખૂબ ખૂબ આભાર! અમને ગુજરાતી જમવામાં બહુ મજા આવી.",
+        "stage0": "ખૂબ ખૂબ આભાર! અમે ખરેખર ગુજરાતી ભોજનનો આનંદ માણ્યો.",
+        "stage0_chrf": 53.19,
+        "stage0_traps": [],
+        "stage4": "ખૂબ ખૂબ આભાર! અમે ખરેખર ગુજરાતી ભોજનનો આનંદ માણ્યો.",
+        "stage4_chrf": 53.19,
+        "stage4_traps": [],
+        "paar_teacher": "તમારા ખૂબ ખૂબ ખૂબ આભાર! અમે ખરેખર ગુજરાતી ભોજનનો આનંદ માણ્યો."
+      },
+      {
+        "id": "B27",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "Don't worry at all, everything will be alright.",
+        "ref": "જરાય ચિંતા ના કરો, બધું સારું થઈ જશે.",
+        "stage0": "ચિંતા ન કરો, બધું જ ઠીક થઈ જશે.",
+        "stage0_chrf": 49.58,
+        "stage0_traps": [],
+        "stage4": "ચિંતા ન કરો, બધું જ ઠીક થશે.",
+        "stage4_chrf": 38.32,
+        "stage4_traps": [],
+        "paar_teacher": "બિલકુલ ચિંતા ન કરો, બધું બરાબર હશે."
+      },
+      {
+        "id": "B28",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "Mom, let's go watch a movie tomorrow since it is a holiday.",
+        "ref": "મમ્મી, આવતીકાલે રજા છે તો ચાલો આપણે ફિલ્મ જોવા જઈએ.",
+        "stage0": "મોં, ચાલો આવતીકાલે એક ફિલ્મ જોવા દો, કારણ કે તે રજા છે.",
+        "stage0_chrf": 45.51,
+        "stage0_traps": [],
+        "stage4": "મમ્મી, ચાલો આવતીકાલે આપણે ફિલ્મ જોવા જઈએ, કારણ કે તે રજા છે.",
+        "stage4_chrf": 68.29,
+        "stage4_traps": [],
+        "paar_teacher": "મોમ, ચાલો કાલે ફિલ્મ જોઈએ કારણ કે તે રજા છે."
+      },
+      {
+        "id": "B29",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "Please speak slowly, I am learning to speak Gujarati.",
+        "ref": "કૃપા કરીને ધીમે બોલો, હું ગુજરાતી બોલતા શીખી રહ્યો છું.",
+        "stage0": "કૃપયા ધીમે ધીમે બોલો, હું ગુજરાતી બોલવાનું શીખી રહ્યો છું.",
+        "stage0_chrf": 72.61,
+        "stage0_traps": [],
+        "stage4": "કૃપયા ધીમે ધીમે બોલો, હું ગુજરાતી બોલવાનું શીખી રહ્યો છું.",
+        "stage4_chrf": 72.61,
+        "stage4_traps": [],
+        "paar_teacher": "મહેરબાની કરીને ધીમે ધીમે બોલો, હું ગુજરાતી બોલવાનું શીખી રહ્યો છું."
+      },
+      {
+        "id": "B30",
+        "category": "en_to_gu",
+        "dir": "en->gu",
+        "src": "My parents live in Vadodara, and we visit them every festival.",
+        "ref": "મારા માતા-પિતા વડોદરામાં રહે છે, અને અમે દરેક તહેવારે તેમને મળવા જઈએ છીએ.",
+        "stage0": "મારા માતા-પિતા વડોદરામાં રહે છે અને અમે તેમને દરેક તહેવારની મુલાકાત લઈએ છીએ.",
+        "stage0_chrf": 70.94,
+        "stage0_traps": [],
+        "stage4": "મારા માતા-પિતા વડોદરામાં રહે છે અને અમે તેમને દરેક તહેવારની મુલાકાત લઈએ છીએ.",
+        "stage4_chrf": 70.94,
+        "stage4_traps": [],
+        "paar_teacher": "મારા માતા-પિતા વડોદરામાં રહે છે અને અમે દરેક તહેવારની મુલાકાત લઈએ છીએ."
+      }
+    ]
+  },
+  "heldout_100": {
+    "stage_0": {
+      "name": "Stage 0: Raw Baseline Student (beam=3, len_penalty=1.0)",
+      "n_pairs": 100,
+      "gu2en_chrf_pp": 61.06,
+      "en2gu_chrf_pp": 55.35,
+      "mean_chrf_pp": 58.21,
+      "by_dataset": {
+        "MIT:google/IndicGenBench_xorqa_in": 69.27,
+        "CC-BY-4.0:mteb/IN22-Conv (AI4Bharat CC-BY-4.0)": 47.15
+      }
+    },
+    "stage_1": {
+      "name": "Stage 1: + N-best Beam Fix, Rep-Penalty & Teacher Log-Prior",
+      "n_pairs": 100,
+      "gu2en_chrf_pp": 62.24,
+      "en2gu_chrf_pp": 55.33,
+      "mean_chrf_pp": 58.79,
+      "by_dataset": {
+        "MIT:google/IndicGenBench_xorqa_in": 69.54,
+        "CC-BY-4.0:mteb/IN22-Conv (AI4Bharat CC-BY-4.0)": 48.03
+      }
+    },
+    "stage_4": {
+      "name": "Stage 4: + Compositional Idiom Grammar & Gu Morphosyntax Repair",
+      "n_pairs": 100,
+      "gu2en_chrf_pp": 62.24,
+      "en2gu_chrf_pp": 55.33,
+      "mean_chrf_pp": 58.79,
+      "by_dataset": {
+        "MIT:google/IndicGenBench_xorqa_in": 69.54,
+        "CC-BY-4.0:mteb/IN22-Conv (AI4Bharat CC-BY-4.0)": 48.03
+      }
+    },
+    "paar_en_gu_teacher": {
+      "name": "udgamlabs/Paar-en-gu (Apache-2.0, En->Gu only)",
+      "en2gu_chrf_pp": 53.19
+    }
+  },
+  "stress_failures": {
+    "suite1_studio_gu2en": {
+      "direct_concept_recall": "57.8% -> 89.3%",
+      "s2s_concept_recall": "61.2% -> 96.2%",
+      "literal_traps_triggered": "0 -> 0",
+      "fixed_examples": [
+        {
+          "id": "gu_studio_f2_rotlo_question",
+          "src": "એક સ્ત્રીએ, બારણું ખોલ્યું, તમારી પાસે, બટકો રોટલો હોય, તો મને આપશો?.",
+          "base_direct": "A woman opened the door, can you give me if you have a porridge?",
+          "new_direct": "A woman opened the door, if you have potatoes, will you give me?",
+          "base_s2s": "a woman opened a bar and give me if you have potato rottle",
+          "new_s2s": "a woman opened the bar and give me if you have potato bread",
+          "direct_recall": "0.80 -> 0.80",
+          "s2s_recall": "0.60 -> 0.80",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_f3_streetfood",
+          "src": "ખાસ કરીને, દાબેલી, વડાપાંઉ, પફ, સેન્ડવીચને, અમે, પ્રાયોરીટી, આપીએ છીએ.",
+          "base_direct": "In particular, Dabelli, Vadapanu, Puff, Sandweech, we give the priority.",
+          "new_direct": "Especially dabeli, vadapav, puff, sandwiches, we give the priority.",
+          "base_s2s": "We specifically give puff sandwich priority to Dabelli pouch sandwich.",
+          "new_s2s": "Especially dabeli vadapav puff sandwich we give priority",
+          "direct_recall": "0.40 -> 1.00",
+          "s2s_recall": "0.40 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_f4_cutthroat_idiom",
+          "src": "તે માટેની, ગળાકાપ હરીફાઈ, વગેરેએ, આખી અર્થવ્યવસ્થામાં, આમૂલ પરિવર્તન, આણ્યું છે.",
+          "base_direct": "For that, the cloudback competition, etc., has led to a radical change in the entire economy.",
+          "new_direct": "The cut-throat competition for it, etc. have revealed a radical change in the entire economy.",
+          "base_s2s": "The cloudback competition for it, etc. have caused radical changes to the entire economy.",
+          "new_s2s": "The cut-throat competition for it has indicated a radical change in the entire economy system.",
+          "direct_recall": "0.80 -> 1.00",
+          "s2s_recall": "0.80 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_f5_rupees_fee",
+          "src": "દર્દીને જોવા જવાની, મારી ફી, પચ્ચીસ રૂપિયા છે, અને, એની પાસે તો, પાંચ જ રૂપિયા છે.",
+          "base_direct": "I have the fees to visit the patient, I have five rupees, and, to go to the patient, I have five rupees.",
+          "new_direct": "The fee to visit the patient is Rs. 25 and he has only five rupees.",
+          "base_s2s": "My fee to visit the patient has twenty five rupees and has only five rupees.",
+          "new_s2s": "My fee is Rs. 25 to see the patient and has only five rupees.",
+          "direct_recall": "0.80 -> 1.00",
+          "s2s_recall": "1.00 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_f6_colloquial_hut",
+          "src": "એનું ખોરડું, ખૂબ જૂનું પુરાણું, અને, ખખડધજ હતું.",
+          "base_direct": "It had a dwarf, a very old Purana, and a kakharadaj.",
+          "new_direct": "Its hut was very old and dilapidated.",
+          "base_s2s": "Its chronicle was a very old myth and kakharad.",
+          "new_s2s": "Its hut was very old and dilapidated.",
+          "direct_recall": "0.33 -> 1.00",
+          "s2s_recall": "0.33 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_m2_ashamed_legs",
+          "src": "પરંતુ આ લાંબા કદરૂપા પગથી તો હું લજવાઈ જાઊં છું.",
+          "base_direct": "But I am shaken by these long sleeves.",
+          "new_direct": "But these long ugly legs make me feel ashamed.",
+          "base_s2s": "But this long size of silver is silver, I'm leaving.",
+          "new_s2s": "But these long ugly legs make me feel ashamed.",
+          "direct_recall": "0.25 -> 1.00",
+          "s2s_recall": "0.25 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_m3_vile_modhe_idiom",
+          "src": "એણે ગુસ્સે થઈ ખૂબ ધમપછાડા કર્યા, છેવટે વીલે મોઢે પાછો ફર્યો.",
+          "base_direct": "He made a lot of embarrassment, eventually returned to Vile's mouth.",
+          "new_direct": "He got angry and fit, finally reappointed.",
+          "base_s2s": "He angrily retreated to Ville's mouth",
+          "new_s2s": "It's angry and trew fit finally reappointed disappointed.",
+          "direct_recall": "0.50 -> 0.50",
+          "s2s_recall": "0.00 -> 0.75",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_m4_facebook_amasta",
+          "src": "ગયા અઠવાડિયે મારા ફેસબુક પેજ પર, મેં અમસ્તા જ એક સર્વે કરાવ્યો હતો.",
+          "base_direct": "Last week on my Facebook page, I had an amazing survey.",
+          "new_direct": "On my Facebook page last week, I had a casually survey.",
+          "base_s2s": "i made an amstage survey on my facebook page last week",
+          "new_s2s": "I had casually done a survey on my facebook page last week.",
+          "direct_recall": "0.80 -> 1.00",
+          "s2s_recall": "0.80 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_m5_47_rupees",
+          "src": "સુડતાળીશ રૂપિયા ભરવાડને આપી દીધા.",
+          "base_direct": "Sudtalish gave the monkey to the monkey.",
+          "new_direct": "Rs. 47 to The Shepherd.",
+          "base_s2s": "paid for one and a half rupees to harwarad",
+          "new_s2s": "Pay Rs. 47 to The Shepherd.",
+          "direct_recall": "0.00 -> 1.00",
+          "s2s_recall": "0.33 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "gu_studio_m6_brazil_water_q",
+          "src": "સવાલ એ છે કે, ભૂમિગત પાણીનો આ ખજાનો, બ્રાઝીલના લોકોની પ્હોંચ બહારનો છે ?.",
+          "base_direct": "The question is that these treasures of underground water are outside the people of Brazil?",
+          "new_direct": "The question is, these underground water treasures, the people of Brazil are beyond the reach?",
+          "base_s2s": "The question is that this treasure of underground water is outside the people of Brazil.",
+          "new_s2s": "The question is that this underground water treasure is beyond the reach of the people of Brazil.",
+          "direct_recall": "0.83 -> 1.00",
+          "s2s_recall": "0.83 -> 1.00",
+          "traps": "0 -> 0"
+        }
+      ]
+    },
+    "suite2_colloquial_gu2en": {
+      "direct_concept_recall": "71.9% -> 95.8%",
+      "s2s_concept_recall": "45.8% -> 88.5%",
+      "literal_traps_triggered": "5 -> 0",
+      "fixed_examples": [
+        {
+          "id": "colloq_1_kem_cho_mota_bhai",
+          "src": "કેમ છો મોટા ભાઈ",
+          "base_direct": "Why are you older brother?",
+          "new_direct": "How are you big brother?",
+          "base_s2s": "Why are you older brother?",
+          "new_s2s": "How are you big brother?",
+          "direct_recall": "0.50 -> 1.00",
+          "s2s_recall": "0.50 -> 1.00",
+          "traps": "1 -> 0"
+        },
+        {
+          "id": "colloq_2_chai_ganthiya",
+          "src": "ચાલો ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ",
+          "base_direct": "Let's eat hot tea and tubers.",
+          "new_direct": "Let's go have piping hot tea and ganthiya",
+          "base_s2s": "Going to eat every magramcha and gantia",
+          "new_s2s": "Let's go have piping hot tea and ganthiya",
+          "direct_recall": "0.75 -> 1.00",
+          "s2s_recall": "0.00 -> 1.00",
+          "traps": "2 -> 0"
+        },
+        {
+          "id": "colloq_3_sleepy_home",
+          "src": "મને બહુ જ ઊંઘ આવે છે, ઘરે ક્યારે પહોંચીશું?",
+          "base_direct": "I get a lot of sleep, when will we get home?",
+          "new_direct": "I feel very sleepy, when will we get home?",
+          "base_s2s": "i'll ever get home",
+          "new_s2s": "I feel very sleepy when will we get home",
+          "direct_recall": "1.00 -> 1.00",
+          "s2s_recall": "0.50 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "colloq_4_majama",
+          "src": "શું ચાલે છે ભાઈ, બધું મજામાં ને?",
+          "base_direct": "What's going on, brother, everything is fun?",
+          "new_direct": "What's going on, brother, it's all fine?",
+          "base_s2s": "what's going on in fun, brother everything is fun.",
+          "new_s2s": "What's going on, brother is everything fine?",
+          "direct_recall": "0.33 -> 0.67",
+          "s2s_recall": "0.33 -> 0.67",
+          "traps": "1 -> 0"
+        },
+        {
+          "id": "colloq_5_jalsa_bhajiya",
+          "src": "આજે તો વરસાદમાં ભજીયા ખાઈને જલસા પડી ગયા!",
+          "base_direct": "Today, the rains were swept away by eating bhajiya!",
+          "new_direct": "Today, eating bhajiya was a great time in the rain!",
+          "base_s2s": "Today, the rains have fallen into a mess.",
+          "new_s2s": "Today is a great time to eat bhajiya in the rain.",
+          "direct_recall": "0.75 -> 1.00",
+          "s2s_recall": "0.50 -> 1.00",
+          "traps": "0 -> 0"
+        },
+        {
+          "id": "colloq_6_mathu_na_kha",
+          "src": "મારા કામમાં દખલ ના કર, મારું માથું ના ખા.",
+          "base_direct": "Don't interfere with my work, don't eat my head.",
+          "new_direct": "Don't interfere with my work, do not nag me.",
+          "base_s2s": "Don't hurt me in my work",
+          "new_s2s": "Don't interfere in my work.",
+          "direct_recall": "0.67 -> 1.00",
+          "s2s_recall": "0.33 -> 0.67",
+          "traps": "1 -> 0"
+        },
+        {
+          "id": "colloq_8_hosh_udi_gaya",
+          "src": "બજારમાં શાકભાજીના ભાવ સાંભળીને મારા હોશ ઉડી ગયા.",
+          "base_direct": "My mind bursting down hearing the prices of vegetables in the market.",
+          "new_direct": "I was shocked to hear the prices of vegetables in the market.",
+          "base_s2s": "I went to my mouth listening to the size of vegetables in the market",
+          "new_s2s": "I was shocked to listen to the vegetable measurements in the market.",
+          "direct_recall": "0.75 -> 1.00",
+          "s2s_recall": "0.50 -> 0.75",
+          "traps": "0 -> 0"
+        }
+      ]
+    },
+    "suite3_en2gu": {
+      "direct_concept_recall": "84.2% -> 97.5%",
+      "s2s_concept_recall": "62.7% -> 78.5%",
+      "literal_traps_triggered": "6 -> 0",
+      "fixed_examples": [
+        {
+          "id": "en2gu_02_greeting_family",
+          "src": "Good morning! How are you and your family doing today?",
+          "base_direct": "શુભ સવારે! આજે તમે અને તમારો પરિવાર કેવી રીતે છે?",
+          "new_direct": "સુપ્રભાત! આજે તમે અને તમારો પરિવાર કેમ છો?",
+          "base_s2s": "શુભ સવારે આજે તમે અને તમારો પરિવાર કેવી રીતે છે",
+          "new_s2s": "સુપ્રભાત! તમે અને તમારું પરિવાર આજે કેમ છો?",
+          "direct_recall": "0.75 -> 1.00",
+          "s2s_recall": "0.75 -> 1.00",
+          "traps": "1 -> 0"
+        },
+        {
+          "id": "en2gu_06_idiom_raining_cats_dogs",
+          "src": "It is raining cats and dogs outside, please take an umbrella.",
+          "base_direct": "તે બહાર વરસાદી બિલાડીઓ અને કૂતરાઓ છે, કૃપયા એક છત્ર લઈ લો.",
+          "new_direct": "બહાર મુશળધાર વરસાદ પડી રહ્યો છે, કૃપયા એક છત્રી લો.",
+          "base_s2s": "તે વરસાદી બિલાડી અને બહારના કૂતરાઓ છે કૃપયા એક છત્ર લઈ લો",
+          "new_s2s": "બહાર મુશળધાર વરસાદ પડી રહ્યો છે કૃપયા છત્રી લો",
+          "direct_recall": "0.67 -> 1.00",
+          "s2s_recall": "0.67 -> 1.00",
+          "traps": "3 -> 0"
+        },
+        {
+          "id": "en2gu_07_idiom_piece_of_cake",
+          "src": "Don't worry about the exam tomorrow, it will be a piece of cake.",
+          "base_direct": "આવતીકાલે પરીક્ષાની ચિંતા ન કરો, તે કેકનો ટુકડો હશે.",
+          "new_direct": "કાલે પરીક્ષાની ચિંતા ન કરો, તે ખૂબ જ સરળ હશે.",
+          "base_s2s": "જોન્સ મોનાથી ખૂબ જ રસી અપાયેલી પરીક્ષાઓ હતી તે કેકનો ટુકડો હશે.",
+          "new_s2s": "જોન્સ મોનાથી ખૂબ જ રોકાયેલી પરીક્ષાઓ હતી તે ખૂબ જ સરળ હશે.",
+          "direct_recall": "0.75 -> 1.00",
+          "s2s_recall": "0.25 -> 0.50",
+          "traps": "1 -> 0"
+        },
+        {
+          "id": "en2gu_08_idiom_under_weather",
+          "src": "I am feeling under the weather today, so I need to rest at home.",
+          "base_direct": "હું આજે હવામાનની નીચે અનુભવું છું, તેથી મારે ઘરે આરામ કરવાની જરૂર છે.",
+          "new_direct": "આજે મારી તબિયત થોડી નરમ છે, તેથી મારે ઘરે આરામ કરવાની જરૂર છે.",
+          "base_s2s": "હું આજે હવામાનની નીચેનો અનુભવું છું તેથી મારે ઘરે આરામ કરવાની જરૂર છે",
+          "new_s2s": "આજે મારું સ્વાસ્થ્ય અસ્વસ્થ છે તેથી મારે ઘરે આરામ કરવાની જરૂર છે.",
+          "direct_recall": "0.75 -> 1.00",
+          "s2s_recall": "0.75 -> 1.00",
+          "traps": "1 -> 0"
+        },
+        {
+          "id": "en2gu_10_multisent_learn_gujarati",
+          "src": "Please speak a little slower. I am trying to learn Gujarati properly.",
+          "base_direct": "કૃપયા થોડી ધીમી વાત કરો. હું ગુજરાતીને યોગ્ય રીતે શીખવાનો પ્રયાસ કરી રહ્યો છું.",
+          "new_direct": "મહેરબાની કરીને થોડી ધીમી બોલો. હું ગુજરાતીને યોગ્ય રીતે શીખવાનો પ્રયાસ કરી રહ્યો છું.",
+          "base_s2s": "કૃપયા થોડી ધીમી વાત કરો હું શીખવા માટે સમૃદ્ધ છું ગેજ યોગ્ય રીતે ઉમેરવામાં આવે છે",
+          "new_s2s": "મહેરબાની કરીને થોડું ધીમે બોલો કે હું ગેજને શીખવા માટે સમૃદ્ધ છું તે યોગ્ય રીતે ઉમેરવામાં આવે છે.",
+          "direct_recall": "0.50 -> 0.75",
+          "s2s_recall": "0.25 -> 0.75",
+          "traps": "0 -> 0"
+        }
+      ]
+    },
+    "gujlish_fixes": [
+      {
+        "text": "Kem cho mota bhai, aaj dinner ma su che?",
+        "lang_detect": "en -> gu",
+        "new_translation": "How are you big brother, what's in the dinner today?",
+        "concept_recall": "0.17/0.00 -> 1.00"
+      },
+      {
+        "text": "Mane bahu ungh aave che, chalo ghare jaiye.",
+        "lang_detect": "en -> gu",
+        "new_translation": "I feel very sleepy, let's go home.",
+        "concept_recall": "0.17/0.00 -> 1.00"
+      }
+    ]
+  }
+}

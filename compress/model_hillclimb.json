@@ -1,0 +1,104 @@
+{
+  "files": {
+    "config.json": 239,
+    "dec_shared.bin": 1334272,
+    "decoder_side0.onnx": 2099464,
+    "decoder_side1.onnx": 2099464,
+    "encoder.onnx": 16235923,
+    "spm.model": 65503,
+    "vocab_gu_en.npz": 812988
+  },
+  "total_bytes": 22647853,
+  "vocab_kept": 3462,
+  "spm_bytes": 65503,
+  "npz_bytes": 812988,
+  "enc": {
+    "converted": 74,
+    "bytes": 16235923
+  },
+  "d0": {
+    "converted": 18,
+    "bytes": 2099464
+  },
+  "d1": {
+    "converted": 18,
+    "bytes": 2099464
+  },
+  "translations": [
+    {
+      "src": "gu",
+      "tgt": "en",
+      "input": "કેમ છો મોટા ભાઈ",
+      "output": "Why are you older brother?",
+      "ms": 274.7
+    },
+    {
+      "src": "gu",
+      "tgt": "en",
+      "input": "મને બહુ જ ઊંઘ આવે છે, ઘરે ક્યારે પહોંચીશું?",
+      "output": "I get a lot of sleep, when will we get home?",
+      "ms": 472.0
+    },
+    {
+      "src": "gu",
+      "tgt": "en",
+      "input": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછરી જશે",
+      "output": "The monsoon will definitely come and one tree will grow.",
+      "ms": 768.0
+    },
+    {
+      "src": "gu",
+      "tgt": "en",
+      "input": "ચાલો ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ",
+      "output": "Let's eat hot tea and tumors.",
+      "ms": 544.1
+    },
+    {
+      "src": "en",
+      "tgt": "gu",
+      "input": "The rain has stopped, and the sun is coming out again.",
+      "output": "વરસાદ બંધ થઈ ગયો છે અને સૂર્ય ફરીથી બહાર આવી રહ્યું છે.",
+      "ms": 551.8
+    },
+    {
+      "src": "en",
+      "tgt": "gu",
+      "input": "How are you doing today? When will we reach home?",
+      "output": "તમે આજે કેવી રીતે કરી રહ્યા છો? અમે ઘરે ક્યારે પહોંચશું?",
+      "ms": 504.0
+    },
+    {
+      "src": "en",
+      "tgt": "gu",
+      "input": "I am very sleepy, let us go drink hot tea.",
+      "output": "હું ખૂબ ઊંઘી છું, ચાલો ગરમ ચા પીએ.",
+      "ms": 651.9
+    },
+    {
+      "src": "en",
+      "tgt": "gu",
+      "input": "India became a republic on 26 January 1950 at 10:15 am!",
+      "output": "26 જાન્યુઆરી 1950ના રોજ સવારે 10:15 વાગ્યે ભારત એક પ્રજાસત્તાક બની ગયું!",
+      "ms": 1495.8
+    },
+    {
+      "src": "gu",
+      "tgt": "en",
+      "input": "ટ્રેન નંબર 12951 સાંજે 4:30 વાગ્યે પ્લેટફોર્મ 3 પર આવશે અને ટિકિટ ₹450 છે.",
+      "output": "Train number 12951 will come to Platform 3 at 4:30 in the evening and the ticket is ₹450.",
+      "ms": 1276.2
+    },
+    {
+      "src": "gu",
+      "tgt": "en",
+      "input": "મારી morning flight on time હતી એટલે હું Ahmedabad railway station જલ્દી પહોંચી ગયો.",
+      "output": "I reached the Ahmedabad railway station quickly because I had a morning flight on time.",
+      "ms": 915.9
+    }
+  ],
+  "archives": {
+    "raw_tar_bytes": 22661120,
+    "tar_gz_bytes": 20061526,
+    "tar_xz_bytes": 19839840
+  }
+}

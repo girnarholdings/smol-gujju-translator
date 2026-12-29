@@ -1,0 +1,156 @@
+namespace smol_gujju_tts
+
+// Notice a small typo check in tts.blood? Let's make main.blood clean and run `blood check`!
+
+fn find_free_wav_path(voice: Voice, ima: bool) -> str needs { std.sys.Fs } {
+    let base = match voice {
+        .Female => "gujju_voice"
+        .Male => "gujju_male_voice"
+    }
+    let ext = if ima { ".ima.wav" } else { ".wav" }
+    let i: u64 = 0u64
+    while true {
+        let candidate = if i == 0u64 {
+            "$base$ext"
+        } else {
+            "$base$i$ext"
+        }
+        if !(std.sys.Fs.exists(candidate) ?? false) {
+            return candidate
+        }
+        i = i + 1u64
+    }
+    "gujju_voice.wav"
+}
+
+fn print_usage() needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln("usage: smol_gujju_tts [--voice female|male] [-o OUT.wav] [--ima] [--pcm-stdout] [--bench N] [TEXT...]")
+    std.sys.Stdio.eprintln("       smol_gujju_tts --decode-ima IN.ima.wav -o OUT.wav")
+}
+
+fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed, TtsError, AdpcmError } {
+    let args = std.os.args()
+    let voice: Voice = .Female
+    let out_path: Option<str> = .None
+    let pcm_stdout = false
+    let ima_mode = false
+    let decode_path: Option<str> = .None
+    let bench_iters: u64 = 0u64
+    let words: Vec<str> = []
+
+    let i: u64 = 0u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "-h" || a == "--help" {
+            print_usage()
+            return 0u8
+        } else if (a == "--voice" || a == "-v") && i + 1u64 < args.len() {
+            let varg = args[i + 1u64]
+            voice = if varg == "male" || varg == "m" { .Male } else { .Female }
+            i = i + 2u64
+        } else if (a == "-o" || a == "--out") && i + 1u64 < args.len() {
+            out_path = .Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else if a == "--ima" || a == "--adpcm" {
+            ima_mode = true
+            i = i + 1u64
+        } else if a == "--pcm-stdout" {
+            pcm_stdout = true
+            i = i + 1u64
+        } else if a == "--decode-ima" && i + 1u64 < args.len() {
+            decode_path = .Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else if a == "--bench" && i + 1u64 < args.len() {
+            bench_iters = std.num.parse_u64(args[i + 1u64]) ?? 10u64
+            i = i + 2u64
+        } else {
+            words.push(a.clone())
+            i = i + 1u64
+        }
+    }
+
+    if decode_path is .Some(in_ima) {
+        let raw = std.sys.Fs.read(in_ima)?
+        let samples = decode_ima_adpcm_wav(raw.view_of())?
+        let wav = encode_pcm_wav(samples.view_of())
+        let dst = out_path ?? "decoded.wav"
+        std.sys.Fs.write(dst, std.bytes.Bytes.into_vec(move wav))?
+        std.sys.Stdio.write_out("$dst\n")?
+        return 0u8
+    }
+
+    let text = if !words.is_empty() {
+        std.text.join(words, " ")
+    } else {
+        std.sys.Stdio.read_all_bytes(1048576u64)?.to_str()?
+    }
+
+    let t_init0 = std.perf.now_ns()
+    let model = load_voice(voice)
+    let tables = build_tables()
+    let t_init1 = std.perf.now_ns()
+
+    if bench_iters > 0u64 {
+        let warm = synthesize_samples(text, model, tables)?
+        let total_samples: u64 = 0u64
+        let t0 = std.perf.now_ns()
+        for _ in 0u64..bench_iters {
+            let s = synthesize_samples(text, model, tables)?
+            total_samples = total_samples + s.len()
+        }
+        let t1 = std.perf.now_ns()
+        let init_us = (t_init1 - t_init0) / 1000u64
+        let synth_us = (t1 - t0) / 1000u64
+        let audio_ms = (total_samples * 1000u64) / 16000u64
+        let rtf_x10 = if synth_us > 0u64 { (total_samples * 10000000u64) / (16000u64 * synth_us) } else { 0u64 }
+        std.sys.Stdio.write_out("iters=$bench_iters samples_per_iter=${warm.len()} init_us=$init_us total_synth_us=$synth_us audio_ms=$audio_ms rtf_x=${rtf_x10 / 10u64}.${rtf_x10 % 10u64}\n")?
+        if out_path is .Some(dst) {
+            let bytes = if ima_mode { encode_ima_adpcm_wav(warm.view_of()) } else { encode_pcm_wav(warm.view_of()) }
+            std.sys.Fs.write(dst, std.bytes.Bytes.into_vec(move bytes))?
+        }
+        return 0u8
+    }
+
+    let samples = synthesize_samples(text, model, tables)?
+    if pcm_stdout {
+        let pcm = samples_to_pcm_bytes(samples.view_of())
+        std.sys.Stdio.write_out(pcm.view_of())?
+        return 0u8
+    }
+
+    let dst = match out_path {
+        .Some(p) => p
+        .None => find_free_wav_path(voice, ima_mode)
+    }
+    let out_bytes = if ima_mode {
+        encode_ima_adpcm_wav(samples.view_of())
+    } else {
+        encode_pcm_wav(samples.view_of())
+    }
+    std.sys.Fs.write(dst, std.bytes.Bytes.into_vec(move out_bytes))?
+    std.sys.Stdio.write_out("$dst\n")?
+    0u8
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    try {
+        run_cli()?
+    } catch {
+        TtsError.EmptyInput => {
+            std.sys.Stdio.eprintln("expected Gujarati or Latin text")
+            1u8
+        }
+        AdpcmError.InvalidWav => {
+            std.sys.Stdio.eprintln("invalid IMA-ADPCM WAV file")
+            1u8
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("invalid UTF-8 input")
+            1u8
+        }
+        std.sys.IoError { path, kind } => {
+            std.sys.Stdio.eprintln("I/O error on $path: $kind")
+            1u8
+        }
+    }
+}

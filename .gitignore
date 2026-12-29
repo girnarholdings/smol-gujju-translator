@@ -19,12 +19,16 @@ models/
 *.arrow
 .cache/
 
-# Uncompressed scratch / demo WAV outputs
+# Uncompressed scratch WAVs & test run caches
 demo_out/*.wav
+tests/_cache/
+tests/_out/
 translated.wav
+lesson.wav
 /tmp_*
 
-# Native / Blood / Rust build caches & intermediates
+# Compiled Blood / Rust / native binaries & build intermediates (rebuilt via `./blood/build.sh`)
+blood/bin/
 blood/target/
 **/target/debug/
 **/target/release/deps/

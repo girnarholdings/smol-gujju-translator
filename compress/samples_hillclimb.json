@@ -1,0 +1,298 @@
+{
+  "demo_out_10_clips_summary": {
+    "wav_16k_pcm": {
+      "total_bytes": 1408760,
+      "avg_bytes_per_clip": 140876,
+      "ratio_vs_wav": 1.0,
+      "reduction_pct": 0.0,
+      "mean_stt_cer_vs_wav_pct": 0.0
+    },
+    "ulaw_8k_xz": {
+      "total_bytes": 251000,
+      "avg_bytes_per_clip": 25100,
+      "ratio_vs_wav": 5.61,
+      "reduction_pct": 82.18,
+      "mean_stt_cer_vs_wav_pct": 10.07
+    },
+    "adpcm_8k_xz": {
+      "total_bytes": 139884,
+      "avg_bytes_per_clip": 13988,
+      "ratio_vs_wav": 10.07,
+      "reduction_pct": 90.07,
+      "mean_stt_cer_vs_wav_pct": 30.03
+    },
+    "mp3_16kbps": {
+      "total_bytes": 89856,
+      "avg_bytes_per_clip": 8986,
+      "ratio_vs_wav": 15.68,
+      "reduction_pct": 93.62,
+      "mean_stt_cer_vs_wav_pct": 45.44
+    },
+    "opus_12kbps": {
+      "total_bytes": 59656,
+      "avg_bytes_per_clip": 5966,
+      "ratio_vs_wav": 23.61,
+      "reduction_pct": 95.77,
+      "mean_stt_cer_vs_wav_pct": 13.4
+    },
+    "opus_10kbps": {
+      "total_bytes": 50519,
+      "avg_bytes_per_clip": 5052,
+      "ratio_vs_wav": 27.89,
+      "reduction_pct": 96.41,
+      "mean_stt_cer_vs_wav_pct": 17.39
+    },
+    "opus_8kbps": {
+      "total_bytes": 39950,
+      "avg_bytes_per_clip": 3995,
+      "ratio_vs_wav": 35.26,
+      "reduction_pct": 97.16,
+      "mean_stt_cer_vs_wav_pct": 22.82
+    },
+    "opus_16kbps": {
+      "total_bytes": 79242,
+      "avg_bytes_per_clip": 7924,
+      "ratio_vs_wav": 17.78,
+      "reduction_pct": 94.38,
+      "mean_stt_cer_vs_wav_pct": 8.32
+    }
+  },
+  "tts_samples_10_clips": {
+    "count": 10,
+    "wav_total_bytes": 1288120,
+    "opus_10kbps_total_bytes": 46077,
+    "opus_10kbps_avg_bytes": 4608
+  },
+  "per_clip": [
+    {
+      "clip": "in_en_home.wav",
+      "dur_sec": 4.33,
+      "ref_stt": "today the weather is very warm and beautiful i am coming home soon",
+      "sizes": {
+        "wav_16k_pcm": 138764,
+        "ulaw_8k_xz": 23220,
+        "adpcm_8k_xz": 12960,
+        "mp3_16kbps": 8856,
+        "opus_12kbps": 5628,
+        "opus_10kbps": 4830,
+        "opus_8kbps": 3832
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.0909,
+        "adpcm_8k_xz": 0.0455,
+        "mp3_16kbps": 0.0909,
+        "opus_12kbps": 0.0,
+        "opus_10kbps": 0.0,
+        "opus_8kbps": 0.0
+      }
+    },
+    {
+      "clip": "in_en_tea.wav",
+      "dur_sec": 4.13,
+      "ref_stt": "good morning how are you today let us go drink county",
+      "sizes": {
+        "wav_16k_pcm": 132204,
+        "ulaw_8k_xz": 20712,
+        "adpcm_8k_xz": 11552,
+        "mp3_16kbps": 8424,
+        "opus_12kbps": 5084,
+        "opus_10kbps": 4368,
+        "opus_8kbps": 3452
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.0,
+        "adpcm_8k_xz": 0.6226,
+        "mp3_16kbps": 0.0943,
+        "opus_12kbps": 0.0755,
+        "opus_10kbps": 0.0755,
+        "opus_8kbps": 0.3585
+      }
+    },
+    {
+      "clip": "in_en_weather.wav",
+      "dur_sec": 3.96,
+      "ref_stt": "today the weather is very warm and nice we ll come to enginan",
+      "sizes": {
+        "wav_16k_pcm": 126924,
+        "ulaw_8k_xz": 21472,
+        "adpcm_8k_xz": 11752,
+        "mp3_16kbps": 8136,
+        "opus_12kbps": 5160,
+        "opus_10kbps": 4362,
+        "opus_8kbps": 3498
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.1148,
+        "adpcm_8k_xz": 0.0656,
+        "mp3_16kbps": 0.0328,
+        "opus_12kbps": 0.0328,
+        "opus_10kbps": 0.082,
+        "opus_8kbps": 0.0984
+      }
+    },
+    {
+      "clip": "out_en2gu_home.wav",
+      "dur_sec": 6.04,
+      "ref_stt": "આજે હવામાન ખૂબ ગરમ અને સુંદર છે હું જલ્દી જ ઘરે આવી રહ્યો છું",
+      "sizes": {
+        "wav_16k_pcm": 193164,
+        "ulaw_8k_xz": 36332,
+        "adpcm_8k_xz": 20192,
+        "mp3_16kbps": 12240,
+        "opus_12kbps": 8520,
+        "opus_10kbps": 7180,
+        "opus_8kbps": 5644
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.0328,
+        "adpcm_8k_xz": 0.0984,
+        "mp3_16kbps": 0.1475,
+        "opus_12kbps": 0.0,
+        "opus_10kbps": 0.0,
+        "opus_8kbps": 0.0492
+      }
+    },
+    {
+      "clip": "out_en2gu_rain.wav",
+      "dur_sec": 4.13,
+      "ref_stt": "વલસાન લોકાઈ ગયો છે અને સૂર્ય ફરી ઉઠે છે",
+      "sizes": {
+        "wav_16k_pcm": 132364,
+        "ulaw_8k_xz": 23684,
+        "adpcm_8k_xz": 13392,
+        "mp3_16kbps": 8424,
+        "opus_12kbps": 5734,
+        "opus_10kbps": 4847,
+        "opus_8kbps": 3884
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.0513,
+        "adpcm_8k_xz": 0.0769,
+        "mp3_16kbps": 1.1795,
+        "opus_12kbps": 0.1795,
+        "opus_10kbps": 0.0513,
+        "opus_8kbps": 0.2564
+      }
+    },
+    {
+      "clip": "out_en2gu_tea.wav",
+      "dur_sec": 5.76,
+      "ref_stt": "શું સવારે તમે આજે કેવી રીતે છીએ અમને કાઉન્ટી પીવા ગો",
+      "sizes": {
+        "wav_16k_pcm": 184524,
+        "ulaw_8k_xz": 34848,
+        "adpcm_8k_xz": 19732,
+        "mp3_16kbps": 11736,
+        "opus_12kbps": 8165,
+        "opus_10kbps": 6829,
+        "opus_8kbps": 5367
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.1154,
+        "adpcm_8k_xz": 0.0577,
+        "mp3_16kbps": 0.0192,
+        "opus_12kbps": 0.1731,
+        "opus_10kbps": 0.0962,
+        "opus_8kbps": 0.1154
+      }
+    },
+    {
+      "clip": "out_en2gu_weather.wav",
+      "dur_sec": 5.66,
+      "ref_stt": "આજે હવામાન ખૂબ ગરમ અને સરસ છે અમે એનજીનંદ પર આવીશું",
+      "sizes": {
+        "wav_16k_pcm": 181004,
+        "ulaw_8k_xz": 34324,
+        "adpcm_8k_xz": 19184,
+        "mp3_16kbps": 11520,
+        "opus_12kbps": 8003,
+        "opus_10kbps": 6746,
+        "opus_8kbps": 5279
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.1176,
+        "adpcm_8k_xz": 0.1176,
+        "mp3_16kbps": 1.2941,
+        "opus_12kbps": 0.0,
+        "opus_10kbps": 0.0588,
+        "opus_8kbps": 0.1961
+      }
+    },
+    {
+      "clip": "out_gu2en_male_real.wav",
+      "dur_sec": 4.71,
+      "ref_stt": "and could a white digest thrive then say that i will have to take up one of them",
+      "sizes": {
+        "wav_16k_pcm": 150604,
+        "ulaw_8k_xz": 27584,
+        "adpcm_8k_xz": 15112,
+        "mp3_16kbps": 9576,
+        "opus_12kbps": 6332,
+        "opus_10kbps": 5366,
+        "opus_8kbps": 4260
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.2375,
+        "adpcm_8k_xz": 0.4625,
+        "mp3_16kbps": 0.2875,
+        "opus_12kbps": 0.3375,
+        "opus_10kbps": 0.275,
+        "opus_8kbps": 0.3875
+      }
+    },
+    {
+      "clip": "out_gu2en_monsoon.wav",
+      "dur_sec": 3.44,
+      "ref_stt": "the monsoon will death in the deal you come and run through you will grow",
+      "sizes": {
+        "wav_16k_pcm": 110124,
+        "ulaw_8k_xz": 19384,
+        "adpcm_8k_xz": 10732,
+        "mp3_16kbps": 7056,
+        "opus_12kbps": 4659,
+        "opus_10kbps": 3968,
+        "opus_8kbps": 3148
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.2466,
+        "adpcm_8k_xz": 0.6164,
+        "mp3_16kbps": 0.4384,
+        "opus_12kbps": 0.3014,
+        "opus_10kbps": 0.2603,
+        "opus_8kbps": 0.2603
+      }
+    },
+    {
+      "clip": "out_gu2en_mota.wav",
+      "dur_sec": 1.84,
+      "ref_stt": "why are you older brother",
+      "sizes": {
+        "wav_16k_pcm": 59084,
+        "ulaw_8k_xz": 9440,
+        "adpcm_8k_xz": 5276,
+        "mp3_16kbps": 3888,
+        "opus_12kbps": 2371,
+        "opus_10kbps": 2023,
+        "opus_8kbps": 1586
+      },
+      "cer_vs_wav": {
+        "wav_16k_pcm": 0.0,
+        "ulaw_8k_xz": 0.0,
+        "adpcm_8k_xz": 0.84,
+        "mp3_16kbps": 0.96,
+        "opus_12kbps": 0.24,
+        "opus_10kbps": 0.84,
+        "opus_8kbps": 0.56
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "baseline_bytes": {
+    "gu_female.py": 20780,
+    "gu_male.py": 20777,
+    "en_tts.py": 26671,
+    "total": 68228
+  },
+  "iter1_strip_comments_bytes": {
+    "gu_female.py": 20524,
+    "gu_male.py": 20521,
+    "en_tts.py": 25962,
+    "total": 67007
+  },
+  "iter2_pure_utf8_rans123_dropin_bytes": {
+    "gu_female.py": 16360,
+    "gu_male.py": 16334,
+    "en_tts.py": 21381,
+    "total": 54075
+  },
+  "iter2b_latin1_rans251_1stream_bytes": {
+    "gu_female.py": 15386,
+    "gu_male.py": 15388,
+    "en_tts.py": 21306,
+    "total": 52080
+  },
+  "iter3_latin1_rans251_2stream_dropin_bytes": {
+    "gu_female.py": 15314,
+    "gu_male.py": 15294,
+    "en_tts.py": 19744,
+    "total": 50352
+  },
+  "iter4_dual_gu_plus_en_bytes": {
+    "gu_both.py": 22977,
+    "en_tts.py": 19744,
+    "total": 42721
+  },
+  "zero_imports_ast_verified": true,
+  "bit_exact_pcm_verified": true,
+  "pcm_checks": [
+    {
+      "lang": "gu",
+      "text": "કેમ છો મોટા ભાઈ? બધું મજામાં છે ને!",
+      "bytes": 127520,
+      "sha256_f": "7c51de9217dd0b9d",
+      "sha256_m": "a261fa0bf5820159"
+    },
+    {
+      "lang": "gu",
+      "text": "ચાલો ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ.",
+      "bytes": 133120,
+      "sha256_f": "a527d00e4375b556",
+      "sha256_m": "54fc01b99186938b"
+    },
+    {
+      "lang": "gu",
+      "text": "મને બહુ જ ઊંઘ આવે છે, ઘરે ક્યારે પહોંચીશું?",
+      "bytes": 135360,
+      "sha256_f": "e5d7906bc5008fba",
+      "sha256_m": "063847b1e588cd4e"
+    },
+    {
+      "lang": "gu",
+      "text": "ચોમાસુ અવશ્ય આવશે અને એકાદ વૃક્ષ ઉછરી જશે।",
+      "bytes": 150400,
+      "sha256_f": "2d0cd22cf230a3b9",
+      "sha256_m": "f4b0cf229af8e5c3"
+    },
+    {
+      "lang": "gu",
+      "text": "જ્ઞાન અને વિજ્ઞાનમાં ૧૨૩૪૫૬૭૮૯૦ સંખ્યાઓ.",
+      "bytes": 204640,
+      "sha256_f": "74bf813a1b92590b",
+      "sha256_m": "0fb7004f0b70b465"
+    },
+    {
+      "lang": "gu",
+      "text": "Kem cho mota bhai, kyare pohchisu? 2026!",
+      "bytes": 160320,
+      "sha256_f": "8ed9f48040d81fb9",
+      "sha256_m": "ab8f6486d2c91f93"
+    },
+    {
+      "lang": "en",
+      "text": "Why are you older brother? How are you doing today?",
+      "bytes": 111200,
+      "sha256": "9af43b6c762dce21"
+    },
+    {
+      "lang": "en",
+      "text": "The rain has stopped, and the sun is coming out again!",
+      "bytes": 103040,
+      "sha256": "b7174a6f979af571"
+    },
+    {
+      "lang": "en",
+      "text": "I am very sleepy, let us go drink hot tea at 9:15.",
+      "bytes": 144960,
+      "sha256": "25d7646a9643ad4d"
+    },
+    {
+      "lang": "en",
+      "text": "Artificial intelligence and speech synthesis in 2026, isn't it wonderful?",
+      "bytes": 193120,
+      "sha256": "23a23f3dcf1d62f9"
+    },
+    {
+      "lang": "en",
+      "text": "Running, walked, boxes, watches, computer, connection, pure python!",
+      "bytes": 184640,
+      "sha256": "69a78427bd5e00cb"
+    }
+  ]
+}
