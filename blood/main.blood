@@ -1,7 +1,5 @@
 namespace smol_gujju_tts
 
-// Notice a small typo check in tts.blood? Let's make main.blood clean and run `blood check`!
-
 fn find_free_wav_path(voice: Voice, ima: bool) -> str needs { std.sys.Fs } {
     let base = match voice {
         .Female => "gujju_voice"
@@ -24,8 +22,52 @@ fn find_free_wav_path(voice: Voice, ima: bool) -> str needs { std.sys.Fs } {
 }
 
 fn print_usage() needs { std.sys.Stdio } {
-    std.sys.Stdio.eprintln("usage: smol_gujju_tts [--voice female|male] [-o OUT.wav] [--ima] [--pcm-stdout] [--bench N] [TEXT...]")
+    std.sys.Stdio.eprintln("usage: smol_gujju_tts [--voice female|male | --female | --male] [-o OUT.wav] [--ima] [--wav-stdout | --pcm-stdout] [--bench N] [TEXT...]")
     std.sys.Stdio.eprintln("       smol_gujju_tts --decode-ima IN.ima.wav -o OUT.wav")
+}
+
+pub fn parse_wasi_input(input: str) -> (Voice, bool, u64) {
+    // Explicit stdin header directives for zero-fs/zero-args WASI runtimes:
+    //   "voice:male\n<text>"   | "--male\n<text>"   | "--voice male\n<text>"
+    //   "voice:female\n<text>" | "--female\n<text>" | "--voice female\n<text>"
+    //   "voice:male,ima\n<text>" | "voice:female,ima\n<text>"
+    //   Plain "<text>" defaults to (Voice.Female, false, 0).
+    if input.starts_with("voice:male,ima\n") {
+        return (.Male, true, 15u64)
+    }
+    if input.starts_with("voice:female,ima\n") {
+        return (.Female, true, 17u64)
+    }
+    if input.starts_with("voice:male\n") {
+        return (.Male, false, 11u64)
+    }
+    if input.starts_with("voice:female\n") {
+        return (.Female, false, 13u64)
+    }
+    if input.starts_with("--male\n") {
+        return (.Male, false, 7u64)
+    }
+    if input.starts_with("--female\n") {
+        return (.Female, false, 9u64)
+    }
+    if input.starts_with("--voice male\n") {
+        return (.Male, false, 13u64)
+    }
+    if input.starts_with("--voice female\n") {
+        return (.Female, false, 15u64)
+    }
+    (.Female, false, 0u64)
+}
+
+pub fn synthesize_wav_bytes(text: str, voice: Voice, ima: bool) -> std.bytes.Bytes fails { TtsError } {
+    let model = load_voice(voice)
+    let tables = build_tables()
+    let samples = synthesize_samples(text, model, tables)?
+    if ima {
+        encode_ima_adpcm_wav(samples.view_of())
+    } else {
+        encode_pcm_wav(samples.view_of())
+    }
 }
 
 fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed, TtsError, AdpcmError } {
@@ -33,6 +75,7 @@ fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.
     let voice: Voice = .Female
     let out_path: Option<str> = .None
     let pcm_stdout = false
+    let wav_stdout = false
     let ima_mode = false
     let decode_path: Option<str> = .None
     let bench_iters: u64 = 0u64
@@ -44,6 +87,12 @@ fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.
         if a == "-h" || a == "--help" {
             print_usage()
             return 0u8
+        } else if a == "--male" {
+            voice = .Male
+            i = i + 1u64
+        } else if a == "--female" {
+            voice = .Female
+            i = i + 1u64
         } else if (a == "--voice" || a == "-v") && i + 1u64 < args.len() {
             let varg = args[i + 1u64]
             voice = if varg == "male" || varg == "m" { .Male } else { .Female }
@@ -56,6 +105,9 @@ fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.
             i = i + 1u64
         } else if a == "--pcm-stdout" {
             pcm_stdout = true
+            i = i + 1u64
+        } else if a == "--wav-stdout" || a == "--stdout" {
+            wav_stdout = true
             i = i + 1u64
         } else if a == "--decode-ima" && i + 1u64 < args.len() {
             decode_path = .Some(args[i + 1u64].clone())
@@ -115,6 +167,15 @@ fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.
     if pcm_stdout {
         let pcm = samples_to_pcm_bytes(samples.view_of())
         std.sys.Stdio.write_out(pcm.view_of())?
+        return 0u8
+    }
+    if wav_stdout {
+        let out_bytes = if ima_mode {
+            encode_ima_adpcm_wav(samples.view_of())
+        } else {
+            encode_pcm_wav(samples.view_of())
+        }
+        std.sys.Stdio.write_out(out_bytes.view_of())?
         return 0u8
     }
 

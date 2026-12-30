@@ -53,6 +53,14 @@ echo "[blood] Building speed-optimized dual-voice native CLI (--opt 3 --lto full
 blood build --release --opt 3 --lto full -o bin/smol_gujju_tts_fast
 strip -s bin/smol_gujju_tts_fast 2>/dev/null || strip bin/smol_gujju_tts_fast
 
+if command -v wasm-ld >/dev/null 2>&1; then
+  echo "[blood] Building browser-ready dual-voice WebAssembly WASI module (smol_gujju_tts.wasm)..."
+  blood build smol_gujju_tts.wasi.main --release --opt z --lto full --target wasm32-wasi -o bin/smol_gujju_tts.wasm
+  gzip -9 -n -c bin/smol_gujju_tts.wasm > bin/smol_gujju_tts.wasm.gz
+  blood build smol_gujju_tts.wasi.main --release --opt 3 --lto full --target wasm32-wasi -o bin/smol_gujju_tts_opt3.wasm
+  gzip -9 -n -c bin/smol_gujju_tts_opt3.wasm > bin/smol_gujju_tts_opt3.wasm.gz
+fi
+
 echo "[blood] Building sub-20.7KB single-file compact edition (native + WebAssembly WASI)..."
 (
   cd "$SCRIPT_DIR/compact"
@@ -61,7 +69,7 @@ echo "[blood] Building sub-20.7KB single-file compact edition (native + WebAssem
   strip -s ../bin/gu_female_compact 2>/dev/null || strip ../bin/gu_female_compact
   if command -v wasm-ld >/dev/null 2>&1; then
     blood build --release --opt z --lto full --target wasm32-wasi -o ../bin/gu_female.wasm
-    gzip -9 -c ../bin/gu_female.wasm > ../bin/gu_female.wasm.gz
+    gzip -9 -n -c ../bin/gu_female.wasm > ../bin/gu_female.wasm.gz
   fi
 )
 

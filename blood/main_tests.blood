@@ -35,3 +35,15 @@ test "ima adpcm 4x compression roundtrip" {
     let dec = decode_ima_adpcm_wav(ima_wav.view_of())?
     assert dec.len() == orig.len()
 }
+
+test "wasi dual-voice header parser" {
+    let s1 = "voice:male\nકેમ છો?"
+    let p1 = parse_wasi_input(s1)
+    assert p1.0 == .Male && !p1.1 && s1[p1.2..s1.len()] == "કેમ છો?"
+    let s2 = "voice:female\nકેમ છો?"
+    let p2 = parse_wasi_input(s2)
+    assert p2.0 == .Female && !p2.1 && s2[p2.2..s2.len()] == "કેમ છો?"
+    let s3 = "કેમ છો?"
+    let p3 = parse_wasi_input(s3)
+    assert p3.0 == .Female && !p3.1 && s3[p3.2..s3.len()] == "કેમ છો?"
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Smol Gujju TTS — 50.6 KiB Offline Blood WASI Gujarati Voice Studio</title>
+  <meta name="description" content="100% offline, client-side Gujarati and Gujlish text-to-speech synthesizer &amp; idiom teacher compiled from safe zero-unsafe Blood to a 50.6 KiB gzipped WebAssembly WASI binary.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b83a14'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-size='34' font-weight='700' fill='%23fff7ed'%3E%E0%AA%97%E0%AB%81%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to Gujarati WASI synthesizer</a>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <div class="brand-eyebrow">
+          <span>smol-gujju-translator</span>
+          <span aria-hidden="true">·</span>
+          <span>100% Offline Client-Side WASI</span>
+          <span aria-hidden="true">·</span>
+          <span>Bit-Exact 16 kHz PCM</span>
+        </div>
+        <h1 id="main-title" class="brand-title" tabindex="-1">Smol Gujju Voice &amp; Idiom Studio</h1>
+        <p class="brand-subtitle">
+          Dual-voice Gujarati &amp; Romanized Gujlish speech synthesis compiled from zero-<code>unsafe</code>
+          Blood to WebAssembly WASI—running locally in your browser with zero server calls.
+        </p>
+      </div>
+
+      <div class="header-controls">
+        <div id="wasm-size-badge" class="wasm-badge" data-state="busy" title="Exact compressed .wasm.gz transfer size and decompressed WebAssembly module size">
+          <span class="status-led" aria-hidden="true"></span>
+          <span id="wasm-badge-text">Loading 50.6 KiB .wasm.gz…</span>
+        </div>
+
+        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="Toggle light or dark color theme">
+          <span class="theme-icon-moon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+          <span class="theme-icon-sun" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
+          <span>Theme</span>
+        </button>
+
+        <a class="ghost-btn btn-link" href="https://github.com/girnarholdings/smol-gujju-translator" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.58A12 12 0 0 0 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content" class="studio-grid">
+      <!-- Left Column: Blood WASI Synthesizer & Waveform Oscilloscope -->
+      <section class="panel" aria-labelledby="synth-heading">
+        <div class="panel-header">
+          <h2 id="synth-heading" class="panel-title">Blood WASI Speech Synthesizer</h2>
+          <span class="panel-meta">wasi_snapshot_preview1 · 3 syscalls</span>
+        </div>
+
+        <div class="presets-group">
+          <span id="presets-label" class="section-label">One-click Gujarati &amp; Gujlish presets</span>
+          <div id="preset-strip" class="preset-strip" role="group" aria-labelledby="presets-label">
+            <!-- Populated by ./app.js -->
+          </div>
+        </div>
+
+        <form id="tts-form" action="#" method="post" novalidate>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="tts-input" class="field-label">Gujarati script (<span lang="gu">ગુજરાતી</span>) or Romanized Gujlish</label>
+              <span id="input-hint" class="field-hint">Press Ctrl+Enter to synthesize</span>
+            </div>
+            <textarea
+              id="tts-input"
+              name="text"
+              class="tts-textarea"
+              rows="3"
+              maxlength="600"
+              aria-describedby="input-hint"
+              placeholder="કેમ છો? Type Gujarati script or Romanized Gujlish…"
+              required
+            >કેમ છો? મજામાં? આજે હવામાન બહુ સરસ છે.</textarea>
+
+            <div class="input-footer">
+              <div id="gujlish-pill" class="gujlish-pill" hidden>
+                <span>Gujlish → <strong id="gujlish-preview-text" class="gu-script" lang="gu"></strong></span>
+                <button id="apply-gujarati-btn" type="button" class="ghost-btn" style="padding: 0.14rem 0.48rem; font-size: 0.74rem; min-block-size: 24px;">Use ગુજરાતી</button>
+              </div>
+              <span id="char-count">38 chars</span>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <fieldset class="voice-fieldset">
+              <legend class="visually-hidden">Select Gujarati voice model</legend>
+              <label class="voice-option" for="voice-female">
+                <input type="radio" id="voice-female" name="voice" value="female" checked>
+                <span>Female</span>
+                <span class="voice-pitch">228 Hz</span>
+              </label>
+              <label class="voice-option" for="voice-male">
+                <input type="radio" id="voice-male" name="voice" value="male">
+                <span>Male</span>
+                <span class="voice-pitch">126 Hz</span>
+              </label>
+            </fieldset>
+
+            <div class="action-group">
+              <button id="play-btn" type="submit" class="primary-btn">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg>
+                <span id="play-btn-label">Synthesize &amp; Play</span>
+              </button>
+              <button id="stop-btn" type="button" class="ghost-btn" aria-disabled="true">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                <span>Stop</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="oscilloscope-box">
+          <div class="osc-top-bar">
+            <div class="telemetry-strip" aria-label="Live WASI synthesis metrics">
+              <span class="metric-chip">WASI Synth: <strong id="metric-synth-ms">— ms</strong></span>
+              <span class="metric-chip metric-rtf">Speed: <strong id="metric-rtf">—× realtime</strong></span>
+              <span class="metric-chip"><span id="metric-audio-spec">16 kHz mono 16-bit PCM</span></span>
+            </div>
+          </div>
+
+          <div class="waveform-canvas-wrap">
+            <canvas
+              id="waveform-canvas"
+              role="img"
+              aria-label="Synthesized 16 kHz Gujarati speech waveform visualizer. Click anywhere on the waveform to seek and replay."
+            ></canvas>
+          </div>
+
+          <div class="osc-bottom-bar">
+            <span id="time-readout" class="time-readout">0.00s / 0.00s · Click waveform to seek</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+              <a id="download-wav-btn" class="ghost-btn btn-link" href="#" aria-disabled="true">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="download-wav-label">Download .wav</span>
+              </a>
+              <a id="download-ima-btn" class="ghost-btn btn-link" href="#" aria-disabled="true" title="Download 4-bit IMA-ADPCM compressed WAV generated natively by Blood WASI">
+                4× ADPCM
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <div id="sr-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+      </section>
+
+      <!-- Right Column: Idiom / Teacher Tip Panel & 42-Phoneme Pronunciation Coach -->
+      <aside class="panel" aria-labelledby="teacher-heading">
+        <div class="panel-header">
+          <h2 id="teacher-heading" class="panel-title">Conversational Instinct &amp; Teacher Tips</h2>
+          <span class="panel-meta">MIT / Apache-2.0 / CC-BY-4.0</span>
+        </div>
+
+        <div class="teacher-section">
+          <h3 class="sub-heading">
+            <span>Literal Trap vs. Natural Idiomatic Meaning</span>
+            <span id="idiom-count-badge" class="panel-meta">2 matched</span>
+          </h3>
+
+          <div id="contrast-container" class="contrast-pair">
+            <div class="contrast-row is-natural">
+              <span class="contrast-kicker">Natural Conversational Meaning</span>
+              <span id="natural-en-text">How are you? Doing great? The weather is really lovely today.</span>
+            </div>
+            <div class="contrast-row is-literal">
+              <span class="contrast-kicker">Naive Subword MT Calque Trap</span>
+              <span id="literal-trap-text">Why are you? Inside enjoyment? Today climate very nice is.</span>
+            </div>
+          </div>
+
+          <ul id="idiom-list" class="idiom-list" role="list">
+            <!-- Populated by ./app.js -->
+          </ul>
+        </div>
+
+        <div class="teacher-section">
+          <h3 class="sub-heading">
+            <span>42-Phoneme Gujarati Pronunciation Coach</span>
+            <span class="panel-meta">Click any word to hear solo</span>
+          </h3>
+
+          <div class="pron-summary">
+            <div class="pron-line">
+              <span class="pron-key">Say It</span>
+              <span id="pron-say-it" class="pron-val say-it">—</span>
+            </div>
+            <div class="pron-line">
+              <span class="pron-key">IPA</span>
+              <span id="pron-ipa" class="pron-val">—</span>
+            </div>
+            <div class="pron-line">
+              <span class="pron-key">42-Phone</span>
+              <code id="pron-42p" class="pron-val">—</code>
+            </div>
+          </div>
+
+          <div id="word-drill-strip" class="word-drill-strip" role="group" aria-label="Word-by-word pronunciation drill">
+            <!-- Populated by ./app.js -->
+          </div>
+
+          <ul id="tips-list" class="tips-list">
+            <!-- Populated by ./app.js -->
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-specs">
+        Engine: <strong>anomalyco/blood v0.0.26</strong> (MIT, 0 <code>unsafe</code>) ·
+        Base-123 rANS acoustic weights · 100% SHA-256 bit-exact PCM parity with Python reference
+      </div>
+      <div>
+        Full offline S2S + STT + 22.6 MB INT4 MT + <code>--teach</code> CLI in
+        <a href="https://github.com/girnarholdings/smol-gujju-translator">girnarholdings/smol-gujju-translator</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

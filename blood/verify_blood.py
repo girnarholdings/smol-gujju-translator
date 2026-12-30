@@ -61,10 +61,16 @@ def main() -> None:
     print(f"  Native ELF gu_female_compact -Oz : {bin_comp:>8,} B")
     print(f"  Native ELF smol_gujju_tts (F+M)  : {bin_optz:>8,} B")
     print(f"  Native ELF smol_gujju_tts_fast   : {bin_opt3:>8,} B")
+    wasm_dual_p = BLOOD_DIR / "bin" / "smol_gujju_tts.wasm"
+    wasmgz_dual_p = BLOOD_DIR / "bin" / "smol_gujju_tts.wasm.gz"
+    if wasm_dual_p.is_file():
+        print(f"  Dual-Voice WASI smol_gujju_tts.wasm   : {wasm_dual_p.stat().st_size:>8,} B")
+    if wasmgz_dual_p.is_file():
+        print(f"  Dual-Voice WASI smol_gujju_tts.wasm.gz: {wasmgz_dual_p.stat().st_size:>8,} B")
     if wasm_p.is_file():
-        print(f"  WebAssembly WASI gu_female.wasm  : {wasm_p.stat().st_size:>8,} B")
+        print(f"  1-Voice WASI gu_female.wasm           : {wasm_p.stat().st_size:>8,} B")
     if wasmgz_p.is_file():
-        print(f"  WebAssembly WASI gu_female.wasm.gz: {wasmgz_p.stat().st_size:>7,} B")
+        print(f"  1-Voice WASI gu_female.wasm.gz        : {wasmgz_p.stat().st_size:>8,} B")
 
     assert bl_compact_b < baseline_py_fem_b, "Expected compact/main.blood < 20,780 B baseline gu_female.py"
 
@@ -85,6 +91,67 @@ def main() -> None:
             h = hashlib.sha256(bl_pcm).hexdigest()[:16]
             print(f"  [{voice:6s} #{idx}] {len(bl_pcm):>7,} B PCM | max_diff=0 | exact=100.00% | sha256={h}")
     print(f"  PASS: {total_samples_checked:,} 16-bit samples verified 100.000% byte-identical (max_diff=0)!")
+
+    if wasmgz_dual_p.is_file():
+        print("\n=== 2b. Browser Dual-Voice WASI (.wasm.gz) Node.js Verification ===")
+        node_check = subprocess.check_output(
+            [
+                "node",
+                "-e",
+                """
+const fs = require("fs"), zlib = require("zlib"), crypto = require("crypto");
+const wasmBytes = zlib.gunzipSync(fs.readFileSync(process.argv[1]));
+const mod = new WebAssembly.Module(wasmBytes);
+function synth(inputStr) {
+  const inBuf = new TextEncoder().encode(inputStr);
+  let pos = 0, mem = null;
+  const out = [];
+  class Exit extends Error { constructor(c){super();this.c=c;} }
+  const inst = new WebAssembly.Instance(mod, {
+    wasi_snapshot_preview1: {
+      fd_read(fd, iovs, len, nread) {
+        if (fd !== 0) return 8;
+        const dv = new DataView(mem.buffer), u8 = new Uint8Array(mem.buffer);
+        let tot = 0;
+        for (let i = 0; i < len; i++) {
+          const p = dv.getUint32(iovs + i*8, true), l = dv.getUint32(iovs + i*8 + 4, true);
+          const n = Math.min(l, inBuf.length - pos);
+          if (n > 0) { u8.set(inBuf.subarray(pos, pos + n), p); pos += n; tot += n; }
+          if (n < l) break;
+        }
+        dv.setUint32(nread, tot, true);
+        return 0;
+      },
+      fd_write(fd, iovs, len, nwritten) {
+        const dv = new DataView(mem.buffer), u8 = new Uint8Array(mem.buffer);
+        let tot = 0;
+        for (let i = 0; i < len; i++) {
+          const p = dv.getUint32(iovs + i*8, true), l = dv.getUint32(iovs + i*8 + 4, true);
+          if (l > 0 && fd === 1) out.push(u8.slice(p, p + l));
+          tot += l;
+        }
+        dv.setUint32(nwritten, tot, true);
+        return 0;
+      },
+      proc_exit(c) { throw new Exit(c); }
+    }
+  });
+  mem = inst.exports.memory;
+  try { inst.exports._start(); } catch (e) { if (!(e instanceof Exit) || e.c !== 0) throw e; }
+  return Buffer.concat(out);
+}
+const wf = synth("voice:female\\nકેમ છો મોટા ભાઈ?");
+const wm = synth("voice:male\\nકેમ છો મોટા ભાઈ?");
+const hf = crypto.createHash("sha256").update(wf.subarray(44)).digest("hex").slice(0,16);
+const hm = crypto.createHash("sha256").update(wm.subarray(44)).digest("hex").slice(0,16);
+if (hf !== "ced9e90375536b3c" || hm !== "9b83141d9e0c261f") process.exit(1);
+console.log(`  PASS: WASI .wasm.gz Female (${wf.length} B, sha256=${hf}) & Male (${wm.length} B, sha256=${hm}) bit-exact!`);
+""",
+                str(wasmgz_dual_p),
+            ],
+            text=True,
+        ).strip()
+        print(f"  {node_check}")
 
     print("\n=== 3. Speed Benchmark (Realtime Factor & Subprocess Wall-Clock) ===")
     _ = gu_female.speak(PHRASES[0])

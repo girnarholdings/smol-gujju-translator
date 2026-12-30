@@ -2,6 +2,8 @@
 
 Ultra-compact (**52.44 MB** on disk / **47.72 MB** `.xz`), **100% offline** bidirectional **Gujarati ↔ English** Speech-to-Text, Speech-to-Speech Translator, and Interactive Language Teacher — accelerated by a **bit-exact native [Blood](https://github.com/anomalyco/blood) TTS engine (~11 ms/clip, 310×–410× realtime)**.
 
+- **Live Client-Side Blood WASI Browser Demo (`50.6 KiB` `.wasm.gz`, Female + Male + Teacher Panel)**: **[https://girnarholdings.github.io/smol-gujju-translator/](https://girnarholdings.github.io/smol-gujju-translator/)** *(runs 100% in-browser via WebAssembly WASI + Web Audio API at ~185×–265× realtime — zero server, zero CDN)*
+
 > **Lean Git Policy**: Zero binary model weights or `.venv/` files are committed to git (total repo `< 2 MB`). Run `python setup_models.py` once to reproducibly fetch and quantize the full offline bundle.
 
 ---
@@ -136,7 +138,8 @@ Built with the official [`anomalyco/blood`](https://github.com/anomalyco/blood) 
 |---|---:|---:|---:|---|
 | Python `tts_engines/gu_female.py` (0-import UTF-8) | `16,360 B` | `5.2×` | `3,402.3 ms` (`~680 ms/clip`) | Reference |
 | **Blood `compact/main.blood` (1-file source)** | **`20,682 B`** | — | — | `-98 B` smaller than baseline `20,780 B` Python |
-| **Blood WASI `gu_female.wasm` / `.wasm.gz`** | **`84,924 B` / `45,136 B`** | Portable WASI | Zero Python dependency | `100.000%` SHA-256 bit-exact |
+| **Blood WASI `gu_female.wasm` / `.wasm.gz` (1-voice)** | **`84,924 B` / `45,121 B`** | Portable WASI | Zero Python dependency | `100.000%` SHA-256 bit-exact |
+| **Blood WASI `smol_gujju_tts.wasm` / `.wasm.gz` (F+M+ADPCM)** | **`91,660 B` / `51,812 B`** | **`183×–265×` in Browser/V8** | **`~22.7 ms` (`4.16s` clip, `docs/` live demo)** | **`100.000%` SHA-256 bit-exact (F & M)** |
 | **Blood Native `smol_gujju_tts` (`--opt z`, F+M+ADPCM)** | **`190,280 B`** | `~260×` | Standalone ELF + 4× IMA-ADPCM WAV codec | `100.000%` SHA-256 bit-exact (`max_diff = 0`) |
 | **Blood Native `smol_gujju_tts_fast` (`--opt 3`)** | **`295,976 B`** | **`381×–410×`** (`310.7×` via Python subprocess) | **`57.1 ms` (`11.4 ms/clip`, `~60×` faster)** | **`100.000%` SHA-256 bit-exact (`575,040` samples)** |
 
@@ -160,6 +163,7 @@ All added datasets, teacher models, and compiler toolchains were audited for per
 
 ## Repository Layout
 
+- [`docs/`](./docs/) — 100% client-side GitHub Pages browser demo (`50.6 KiB` dual-voice Blood WASI `smol_gujju_tts.wasm.gz`, zero-dependency `wasi_snapshot_preview1` runtime, Web Audio waveform player, and Idiom/42-phoneme Teacher panel): **[Live Demo](https://girnarholdings.github.io/smol-gujju-translator/)**
 - [`smol_translator.py`](./smol_translator.py) — Unified offline STT → `ultra_smol` Taste-MT → Blood/Python TTS CLI, 16 kHz NumPy resampler & `--teach` tutor CLI
 - [`translator_mt.py`](./translator_mt.py) — NumPy + ONNX Runtime beam-search runtime with tied 4-bit shared embeddings
 - [`setup_models.py`](./setup_models.py) — Reproducible Hugging Face downloader + `ultra_smol` INT4 quantizer

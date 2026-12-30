@@ -10,14 +10,16 @@
 
 | Artifact | Bytes | KiB | Notes |
 |---|---:|---:|---|
-| Python `tts_engines/gu_female.py` | `20,780` | `20.29` | Baseline zero-import single-voice Python |
-| **Blood `blood/compact/main.blood`** | **`20,682`** | **`20.20`** | **Smaller than Python (`-98 B`)** — Base-123 rANS weights + Base-92 packed freq/bias, `caps: [.Stdio]`, zero `unsafe` |
-| **Compiled WASI `gu_female.wasm.gz`** | **`45,136`** | **`44.08`** | Gzipped standalone WebAssembly binary (`wasm32-wasi --opt z --lto full`) |
-| **Compiled WASI `gu_female.wasm`** | **`84,924`** | **`82.93`** | Raw standalone WebAssembly WASI binary (runs anywhere with zero Python runtime) |
+| Python `tts_engines/gu_female.py` (baseline) | `20,780` | `20.29` | Baseline zero-import single-voice Python |
+| **Blood `blood/compact/main.blood`** | **`20,682`** | **`20.20`** | **Smaller than baseline Python (`-98 B`)** — Base-123 rANS weights + Base-92 packed freq/bias, `caps: [.Stdio]`, zero `unsafe` |
+| **Compiled 1-Voice WASI `gu_female.wasm.gz`** | **`45,121`** | **`44.06`** | Gzipped single-voice WebAssembly binary (`wasm32-wasi --opt z --lto full`) |
+| **Compiled 1-Voice WASI `gu_female.wasm`** | **`84,924`** | **`82.93`** | Raw single-voice WebAssembly WASI binary |
+| **Compiled Dual-Voice WASI `smol_gujju_tts.wasm.gz`** | **`51,812`** | **`50.60`** | **Browser-ready gzipped dual-voice (Female + Male + IMA-ADPCM) WASI (`183.2x` RT in V8)** |
+| **Compiled Dual-Voice WASI `smol_gujju_tts.wasm`** | **`91,660`** | **`89.51`** | **Raw dual-voice WebAssembly WASI binary (`fd_read`, `fd_write`, `proc_exit` only)** |
 | **Compiled Native `gu_female_compact`** | **`138,288`** | **`135.05`** | Stripped Linux x86-64 ELF (`--opt z --lto full`), `stdin` UTF-8 -> `stdout` 16 kHz WAV |
-| **Compiled Native `smol_gujju_tts`** | **`190,280`** | **`185.82`** | Stripped Linux x86-64 ELF (`--opt z --lto full`) with **both Female + Male voices + 4x IMA-ADPCM WAV codec + CLI** |
-| **Compiled Native `smol_gujju_tts_fast`** | **`295,976`** | **`289.04`** | Stripped Linux x86-64 ELF (`--opt 3 --lto full`), maximum SIMD/FMA throughput |
-| Modular Blood package (`5` `.blood` files) | `68,049` | `66.45` | Readable, documented, tested dual-voice + IMA-ADPCM + benchmark CLI source |
+| **Compiled Native `smol_gujju_tts`** | **`190,696`** | **`186.23`** | Stripped Linux x86-64 ELF (`--opt z --lto full`) with **both Female + Male voices + 4x IMA-ADPCM WAV codec + CLI** |
+| **Compiled Native `smol_gujju_tts_fast`** | **`296,616`** | **`289.66`** | Stripped Linux x86-64 ELF (`--opt 3 --lto full`), maximum SIMD/FMA throughput |
+| Modular Blood package (`6` `.blood` files) | `70,967` | `69.30` | Readable, documented, tested dual-voice + WASI + IMA-ADPCM + benchmark CLI source |
 
 ### 2. Bit-Exact Audio Parity (`max_diff = 0`)
 

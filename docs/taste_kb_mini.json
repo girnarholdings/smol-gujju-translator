@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "version": "1.0",
+    "description": "Compact client-side Gujarati<->English idiom, cultural nuance & Gujlish knowledge base for the Blood WASI browser demo.",
+    "licenses": [
+      "ai4bharat/indictrans2-indic-en-dist-200M (MIT)",
+      "udgamlabs/Paar-en-gu (Apache-2.0)",
+      "google/IndicGenBench_xorqa_in (MIT)",
+      "jay2219/Gujlish-Reasoning-Eval (MIT)",
+      "mteb/IN22-Conv (CC-BY-4.0, AI4Bharat / Gala et al. 2023)",
+      "anomalyco/blood v0.0.26 (MIT)"
+    ]
+  },
+  "presets": [
+    {
+      "id": "greeting-weather",
+      "label": "Warm Greeting",
+      "script_badge": "ગુજરાતી",
+      "text": "કેમ છો? મજામાં? આજે હવામાન બહુ સરસ છે.",
+      "gujarati": "કેમ છો? મજામાં? આજે હવામાન બહુ સરસ છે.",
+      "natural_en": "How are you? Doing great? The weather is really lovely today.",
+      "literal_trap_en": "Why are you? Inside enjoyment? Today climate very nice is."
+    },
+    {
+      "id": "gujlish-mota-bhai",
+      "label": "Gujlish Greeting",
+      "script_badge": "Gujlish",
+      "text": "Kem Cho Mota Bhai",
+      "gujarati": "કેમ છો મોટા ભાઈ",
+      "natural_en": "How are you, big brother?",
+      "literal_trap_en": "Why are you older brother?"
+    },
+    {
+      "id": "gujlish-sleepy",
+      "label": "Sleepy Commute",
+      "script_badge": "Gujlish",
+      "text": "Mane bauj ungh aave chhe, Ghare Kyare pohchisu?",
+      "gujarati": "મને બહુ જ ઊંઘ આવે છે, ઘરે ક્યારે પહોંચીશું?",
+      "natural_en": "I'm feeling really sleepy — when will we reach home?",
+      "literal_trap_en": "To me very much sleep is coming, at home when will we arrive?"
+    },
+    {
+      "id": "chai-ganthiya",
+      "label": "Chai & Ganthiya",
+      "script_badge": "ગુજરાતી",
+      "text": "ચાલો, ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ!",
+      "gujarati": "ચાલો, ગરમાગરમ ચા અને ગાંઠિયા ખાવા જઈએ!",
+      "natural_en": "Come on, let's go have piping hot tea and crispy ganthiya!",
+      "literal_trap_en": "Come on, let's go eat hot tea and tumors / tubers!"
+    },
+    {
+      "id": "twenty-kb-model",
+      "label": "20 KB Voice Intro",
+      "script_badge": "ગુજરાતી",
+      "text": "નમસ્તે, હું વીસ કિલોબાઇટનું ગુજરાતી વોઇસ મોડેલ છું.",
+      "gujarati": "નમસ્તે, હું વીસ કિલોબાઇટનું ગુજરાતી વોઇસ મોડેલ છું.",
+      "natural_en": "Namaste, I am a twenty-kilobyte Gujarati voice model.",
+      "literal_trap_en": "Hello, I am a Gujarati voice model of twenty kilowbyte / 20 kg."
+    }
+  ],
+  "gujlish_markers": [
+    "kem", "cho", "chho", "che", "chhe", "chu", "chhu", "chalo", "jaiye",
+    "mota", "bhai", "bahu", "bau", "bauj", "ungh", "bhookh", "bhukh",
+    "aave", "ghare", "kyare", "pohchisu", "piva", "khava", "jamva",
+    "ketlu", "ketla", "divas", "su", "shu", "mane", "tame", "apne",
+    "aaj", "aaje", "kale", "garma", "garam", "majama", "ganthiya",
+    "namaste", "saras", "havaman"
+  ],
+  "gujlish_map": {
+    "kem": "કેમ", "cho": "છો", "chho": "છો", "che": "છે", "chhe": "છે",
+    "chu": "છું", "chhu": "છું", "mota": "મોટા", "bhai": "ભાઈ",
+    "chalo": "ચાલો", "garma": "ગરમા", "garam": "ગરમ", "garmagaram": "ગરમાગરમ",
+    "cha": "ચા", "chai": "ચા", "piva": "પીવા", "khava": "ખાવા",
+    "jamva": "જમવા", "jaiye": "જઈએ", "mane": "મને", "tame": "તમે",
+    "tu": "તું", "hu": "હું", "hun": "હું", "apne": "આપણે",
+    "bahu": "બહુ", "bau": "બહુ", "bauj": "બહુ જ", "j": "જ",
+    "ungh": "ઊંઘ", "oongh": "ઊંઘ", "bhookh": "ભૂખ", "bhukh": "ભૂખ",
+    "lagi": "લાગી", "lage": "લાગે", "aave": "આવે", "ave": "આવે",
+    "ghare": "ઘરે", "ghar": "ઘર", "kyare": "ક્યારે", "pohchisu": "પહોંચીશું",
+    "aaj": "આજે", "aaje": "આજે", "kale": "કાલે", "havaman": "હવામાન",
+    "saras": "સરસ", "namaste": "નમસ્તે", "ane": "અને",
+    "ma": "માં", "thi": "થી", "ne": "ને", "ni": "ની", "na": "ના", "nu": "નું",
+    "su": "શું", "shu": "શું", "ketlu": "કેટલું", "ketla": "કેટલા",
+    "divas": "દિવસ", "lagse": "લાગશે", "karse": "કરશે", "kare": "કરે",
+    "ek": "એક", "vis": "વીસ", "vees": "વીસ", "jo": "જો", "toh": "તો", "to": "તો",
+    "majama": "મજામાં", "ganthiya": "ગાંઠિયા", "gathiya": "ગાંઠિયા",
+    "dhokla": "ઢોકળા", "fafda": "ફાફડા", "thepla": "થેપલા",
+    "jalebi": "જલેબી", "bhajiya": "ભજીયા", "chaas": "છાશ",
+    "dabeli": "દાબેલી", "vadapav": "વડાપાઉં", "jaldi": "જલ્દી", "saru": "સારું"
+  },
+  "teaching_idioms": [
+    {
+      "trigger_gu": "કેમ છો",
+      "trigger_en": "kem cho",
+      "literal": "Why / how are you?",
+      "natural": "How are you? / How's it going?",
+      "explanation": "In Gujarati, 'કેમ' (kem) alone often means 'why', so naive MT outputs 'Why are you?'. Combined with the copula 'છો/છે' (kem chho), it always warmly asks about wellbeing."
+    },
+    {
+      "trigger_gu": "મજામાં",
+      "trigger_en": "majama",
+      "literal": "Inside fun / in enjoyment",
+      "natural": "Doing great! / All well!",
+      "explanation": "'મજામાં' ('મજા' joy + locative '-માં' in) is the signature Gujarati reply meaning 'I'm doing great!'—never 'I am in fun'."
+    },
+    {
+      "trigger_gu": "ઊંઘ આવે છે",
+      "trigger_en": "ungh aave",
+      "literal": "Sleep is coming (to me)",
+      "natural": "Feeling sleepy",
+      "explanation": "Gujarati uses a dative-experiencer construction ('મને ઊંઘ આવે છે' = to-me sleep comes) for bodily sensations rather than an English predicate adjective."
+    },
+    {
+      "trigger_gu": "ઘરે ક્યારે પહોંચીશું",
+      "trigger_en": "kyare pohchisu",
+      "literal": "At home when will-reach-we?",
+      "natural": "When will we reach home?",
+      "explanation": "'ઘરે' carries the locative '-એ' ending ('homeward / at home'), and 'પહોંચીશું' (Gujlish: pohchisu) uses the inclusive '-ઈશું' future suffix ('when shall we get there?')."
+    },
+    {
+      "trigger_gu": "ગરમાગરમ",
+      "trigger_en": "garmagaram",
+      "literal": "Hot-aa-hot (emphatic reduplication)",
+      "natural": "Piping hot / freshly steaming",
+      "explanation": "'ગરમાગરમ' links 'ગરમ' (hot) with a connecting '-આ-' vowel to express freshly made, steaming-hot tea or snacks."
+    },
+    {
+      "trigger_gu": "વીસ કિલોબાઇટનું",
+      "trigger_en": "twenty-kilobyte",
+      "literal": "Of twenty kilobyte (naive MT: '20 kg / kilowbyte')",
+      "natural": "Twenty-kilobyte (20 KB)",
+      "explanation": "'વીસ' (20) + 'કિલોબાઇટનું' takes the neuter genitive suffix '-નું' to agree with 'મોડેલ' (model). The compact Blood source packs G2P, prosody, and neural formant weights in 20,682 bytes."
+    },
+    {
+      "trigger_gu": "ભૂખ લાગી છે",
+      "trigger_en": "bhookh lagi",
+      "literal": "Hunger has attached/struck (to me)",
+      "natural": "I am hungry ('કકડીને ભૂખ' = starving)",
+      "explanation": "Like sleep and thirst, hunger in Gujarati uses dative 'મને ભૂખ લાગી છે'; adding 'કકડીને' intensifies it to 'famished'."
+    },
+    {
+      "trigger_gu": "જલસા પડી ગયા",
+      "trigger_en": "jalsa padi gaya",
+      "literal": "Festivities fell down",
+      "natural": "Had an absolute blast / pure bliss!",
+      "explanation": "'જલસા પડી ગયા' is beloved Gujarati slang expressing delight—especially over hot monsoon chai and bhajiya."
+    },
+    {
+      "trigger_gu": "માથું ના ખા",
+      "trigger_en": "mathu na kha",
+      "literal": "Do not eat my head",
+      "natural": "Don't nag / pester me",
+      "explanation": "'માથું ખાવું' (lit. 'to eat someone's head') is a vivid Gujarati idiom meaning to nag relentlessly."
+    },
+    {
+      "trigger_gu": "હોશ ઉડી ગયા",
+      "trigger_en": "hosh udi gaya",
+      "literal": "My senses flew away",
+      "natural": "I was stunned / blown away",
+      "explanation": "'હોશ ઉડી જવા' expresses sudden shock or disbelief."
+    },
+    {
+      "trigger_gu": "વીલે મોઢે",
+      "trigger_en": "vile modhe",
+      "literal": "With a wilted face (naive MT: 'Ville')",
+      "natural": "Crestfallen / disappointed",
+      "explanation": "'વીલે મોઢે પાછા ફરવું' means returning empty-handed or disappointed; naive subword MT mistakes 'વીલે' for the proper noun 'Ville'."
+    },
+    {
+      "trigger_gu": "મુશળધાર વરસાદ",
+      "trigger_en": "raining cats and dogs",
+      "literal": "Pestle-stream torrential rain",
+      "natural": "Pouring heavily / torrential downpour",
+      "explanation": "English 'raining cats and dogs' maps idiomatically to 'મુશળધાર વરસાદ' or 'ધોધમાર વરસાદ'—never literal 'બિલાડીઓ અને કૂતરાઓ'."
+    }
+  ],
+  "cultural_entities": [
+    {
+      "gu": "ગાંઠિયા",
+      "en": "ganthiya",
+      "trap": "Naive MT trap: 'tumors' or 'tubers' (from root ગાંઠ 'knot')",
+      "note": "Gujarat's iconic crispy spiced chickpea-flour (besan) snack paired with hot masala chai."
+    },
+    {
+      "gu": "મોટા ભાઈ",
+      "en": "Mota Bhai (big brother)",
+      "trap": "Naive MT trap: stiff literal 'older brother'",
+      "note": "Affectionate, respectful Gujarati address for an elder brother, close friend, or respected peer."
+    },
+    {
+      "gu": "ફાફડા-જલેબી",
+      "en": "fafda-jalebi",
+      "trap": "Naive MT trap: 'lungs' (confuses ફાફડા with ફેફસાં)",
+      "note": "Classic Gujarati Sunday & Dussehra sweet-savory breakfast pairing of crisp carom-spiced gram strips and saffron-syrup spirals."
+    },
+    {
+      "gu": "ઢોકળા",
+      "en": "dhokla",
+      "trap": "Naive MT trap: 'dhakal'",
+      "note": "Signature fluffy steamed savory Gujarati snack tempered with mustard seeds, curry leaves, and green chilies."
+    },
+    {
+      "gu": "થેપલા",
+      "en": "thepla",
+      "trap": "Loanword culinary term",
+      "note": "Spiced fenugreek (methi) whole-wheat flatbreads prized as quintessential Gujarati travel food."
+    },
+    {
+      "gu": "છાશ",
+      "en": "chaas (spiced buttermilk)",
+      "trap": "Naive MT trap: 'cheese'",
+      "note": "Chilled churned yogurt buttermilk seasoned with roasted cumin and coriander, served with Gujarati meals."
+    },
+    {
+      "gu": "વડાપાઉં",
+      "en": "vadapav",
+      "trap": "Naive MT trap: 'pouch' (misreads પાઉં)",
+      "note": "Beloved spiced potato-fritter bread roll served with garlic and green chutneys."
+    },
+    {
+      "gu": "ભજીયા",
+      "en": "bhajiya",
+      "trap": "Loanword culinary term",
+      "note": "Crispy hot gram-flour fritters famous during monsoon rains alongside ginger masala chai."
+    },
+    {
+      "gu": "દાબેલી",
+      "en": "Kutchi dabeli",
+      "trap": "Loanword culinary term",
+      "note": "Sweet-spicy mashed potato street-food bun from Kutch topped with roasted peanuts, pomegranate, and sev."
+    },
+    {
+      "gu": "જય શ્રી કૃષ્ણ",
+      "en": "Jai Shri Krishna",
+      "trap": "Cultural greeting",
+      "note": "Traditional warm Gujarati greeting used when welcoming guests or opening and closing conversations."
+    }
+  ]
+}

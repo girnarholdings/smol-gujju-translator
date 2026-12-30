@@ -1,0 +1,28 @@
+namespace smol_gujju_tts.wasi
+
+/// Pure-Stdio entrypoint for WebAssembly WASI (`wasm32-wasi`):
+/// Imports only `fd_read`, `fd_write`, and `proc_exit` from `wasi_snapshot_preview1`.
+/// Reads UTF-8 text (with optional `voice:male\n` / `voice:female\n` / `--male\n` / `--female\n`
+/// first-line directive) from `fd=0` (stdin) and writes raw 16 kHz RIFF/WAVE bytes directly to `fd=1` (stdout).
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    try {
+        let raw = std.sys.Stdio.read_all_bytes(1048576u64)?.to_str()?
+        let parsed = smol_gujju_tts.parse_wasi_input(raw)
+        let wav = smol_gujju_tts.synthesize_wav_bytes(raw[parsed.2..raw.len()], parsed.0, parsed.1)?
+        std.sys.Stdio.write_out(wav.view_of())?
+        0u8
+    } catch {
+        smol_gujju_tts.TtsError.EmptyInput => {
+            std.sys.Stdio.eprintln("expected Gujarati or Latin text")
+            1u8
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("invalid UTF-8 input")
+            1u8
+        }
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("I/O error")
+            1u8
+        }
+    }
+}
